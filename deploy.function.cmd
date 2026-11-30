@@ -11,7 +11,7 @@
 :: Prerequisites
 :: -------------
 
-:: Verify node.js installed
+:: Verify node.js installed (required later for the KuduSync step, which is an npm package)
 where node 2>nul >nul
 IF %ERRORLEVEL% NEQ 0 (
   echo Missing node.js executable, please install node.js, if already installed make sure it can be reached from current environment.
@@ -53,14 +53,19 @@ IF NOT DEFINED KUDU_SYNC_CMD (
 ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 :: Deployment
 :: ----------
-echo Handling function App deployment with Msbuild.
+echo Handling function App deployment with dotnet CLI (SDK-style, net8.0, isolated worker model).
 
 :: 1. Restore nuget packages
-call :ExecuteCmd nuget.exe restore "%DEPLOYMENT_SOURCE%\Source\Microsoft.Teams.Apps.CompanyCommunicator.sln" -MSBuildPath "%MSBUILD_1670_DIR%"
+:: NOTE: this used to run "nuget.exe restore ... -MSBuildPath ..." + MSBuild.exe, which only
+:: works for legacy (non-SDK-style, packages.config) .NET Framework projects. All projects in
+:: this solution are SDK-style .NET 8 projects (the 3 Function Apps use the isolated worker
+:: model), so "dotnet restore"/"dotnet publish" is the correct, supported tooling - mirroring
+:: what deploy.app.cmd already does for the web app.
+call :ExecuteCmd dotnet restore "%DEPLOYMENT_SOURCE%\Source\Microsoft.Teams.Apps.CompanyCommunicator.sln"
 IF !ERRORLEVEL! NEQ 0 goto error
 
 :: 2. Build and publish
-call :ExecuteCmd "%MSBUILD_1670_DIR%\MSBuild.exe" "%DEPLOYMENT_SOURCE%\%PROJECT%" /p:DeployOnBuild=true /p:configuration=Release /p:publishurl="%DEPLOYMENT_TEMP%" %SCM_BUILD_ARGS%
+call :ExecuteCmd dotnet publish "%DEPLOYMENT_SOURCE%\%PROJECT%" --output "%DEPLOYMENT_TEMP%" --configuration Release
 IF !ERRORLEVEL! NEQ 0 goto error
 
 :: 3. KuduSync
