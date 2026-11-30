@@ -153,6 +153,13 @@ migration, and it produces misleading RBAC/auth-looking errors rather than obvio
       valid HTTPS URL.
 - [ ] Toggle the **Important/priority** flag (if present in your build) — confirm it's
       reflected in the preview/outgoing payload.
+- [ ] If `ImageUploadBlobStorage` is **enabled** (`AppSettingsController`/`BotOptions`):
+      upload an image via file picker and confirm it is stored in Azure Blob Storage (not
+      inlined as base64) and that the generated URL is a time-limited SAS URL (confirm it
+      stops working after the configured expiry, or at least that an expiry is present).
+  - [ ] If `ImageUploadBlobStorage` is **disabled** (default): confirm the image is instead
+        embedded as a base64 data URI directly in the adaptive card payload, and that the
+        existing "image too large" validation (above) is the only size guard in this mode.
 
 ### 2.2 Audience targeting — test each option independently
 - [ ] **Send to the general channel of specific teams**: select one, then multiple teams;
@@ -289,6 +296,17 @@ fixed during this migration session (`ArgumentNullException: Value cannot be nul
       secrets, followed by adding a new Key Vault secret **version** (not touching the app
       setting, which should already be versionless per the fix in this migration), requires
       only an app/function restart — no app setting edits — to pick up the new secret.
+- [ ] **Telemetry / Application Insights** (see `Wiki/Telemetry.md`): after exercising Phases
+      1–4, open the App Insights resource linked to the Web App and confirm `requests`,
+      `dependencies`, and bot activity events are populated; run `exceptions | where
+      cloud_RoleName has "companycommunicator"` and confirm it is empty (or only contains
+      already-understood, non-blocking entries) after a clean test pass — a non-empty,
+      unexplained result here is a signal to re-check Phase 3's targeted query before
+      declaring the pass successful.
+- [ ] **Known limitations are not bugs** (see `Wiki/Known-limitations.md`) — do not file these
+      as regressions if observed: (1) the Authors/compose tab is not supported on Teams
+      mobile — expected, desktop-only by design; (2) the adaptive card does not support
+      right-to-left layout even though the rest of the UI is localized — expected.
 
 ---
 
