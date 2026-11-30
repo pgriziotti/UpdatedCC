@@ -178,7 +178,7 @@ class ManageGroups extends React.Component<IManageGroupsProps, formState> {
     private renderPage = () => {
         return (
             <div className="taskModule">
-                <Flex column className="formContainer" vAlign="stretch" gap="gap.small" styles={{ background: "white" }}>
+                <Flex column className="formContainer" vAlign="stretch" gap="gap.small">
                     <Flex className="nonScrollableContent">
                         <Flex.Item size="size.half">
                             <Flex column className="formContentContainer">
