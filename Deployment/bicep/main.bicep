@@ -999,6 +999,22 @@ resource storageAccountSendFuncBlobRoleAssignment 'Microsoft.Authorization/roleA
   }
 }
 
+// The web app's repositories (NotificationDataRepository, etc.) now go through
+// Azure.Data.Tables (post Cosmos.Table migration), which needs Table data-plane access via
+// managed identity - this was missing (the web app only ever had Blob Data Contributor,
+// inherited from before that migration, when Table access was via Cosmos.Table + account key
+// instead of RBAC). Confirmed via a real deployment failure: TableClient.CreateIfNotExists
+// threw a 403 AuthorizationFailure at startup without this role.
+resource storageAccountWebAppTableRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(storageAccount.id, botApp.id, storageTableDataContributorRoleId)
+  scope: storageAccount
+  properties: {
+    roleDefinitionId: storageTableDataContributorRoleId
+    principalId: botApp.identity.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
 resource storageAccountPrepFuncQueueRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(storageAccount.id, prepFunctionApp.id, storageQueueDataContributorRoleId)
   scope: storageAccount
