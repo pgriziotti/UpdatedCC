@@ -398,7 +398,11 @@
         "supportsHttpsTrafficOnly": true,
         "allowBlobPublicAccess": false,
         "minimumTlsVersion": "TLS1_2",
-        "allowSharedKeyAccess": false
+        "allowSharedKeyAccess": false,
+        "publicNetworkAccess": "Enabled",
+        "networkAcls": {
+          "defaultAction": "Allow"
+        }
       },
       "sku": {
         "name": "Standard_LRS"

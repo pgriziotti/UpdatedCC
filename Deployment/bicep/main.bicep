@@ -287,6 +287,16 @@ resource storageAccount 'Microsoft.Storage/storageAccounts@2023-01-01' = {
     // authentication by default. Embrace that instead of fighting it: every consumer of this
     // storage account (the 3 Function Apps) authenticates via managed identity / Azure RBAC.
     allowSharedKeyAccess: false
+    // Explicitly request public network access so the Web App and Functions (which reach
+    // the storage account over the public endpoint using managed identity, not a private
+    // endpoint/VNet) can create tables and read/write data. Some tenants have a governance
+    // policy (e.g. a management-group-level "modify" policy) that forces this to Disabled
+    // regardless of what the template requests - if so, a policy exemption scoped to this
+    // storage account is required on top of this template (see the deployment wiki).
+    publicNetworkAccess: 'Enabled'
+    networkAcls: {
+      defaultAction: 'Allow'
+    }
   }
 }
 
