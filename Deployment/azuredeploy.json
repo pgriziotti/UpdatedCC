@@ -207,7 +207,7 @@
       "metadata": {
         "description": "The URL to the GitHub repository to deploy."
       },
-      "defaultValue": "https://github.com/cristianoag/microsoft-teams-apps-company-communicator.git"
+      "defaultValue": "https://github.com/pgriziotti/UpdatedCC.git"
     },
     "gitBranch": {
       "type": "string",

@@ -147,7 +147,7 @@ param hostingPlanSize string = '2'
 param location string = resourceGroup().location
 
 @description('The URL to the GitHub repository to deploy.')
-param gitRepoUrl string = 'https://github.com/cristianoag/microsoft-teams-apps-company-communicator.git'
+param gitRepoUrl string = 'https://github.com/pgriziotti/UpdatedCC.git'
 
 @description('The branch of the GitHub repository to deploy.')
 param gitBranch string = 'main'
