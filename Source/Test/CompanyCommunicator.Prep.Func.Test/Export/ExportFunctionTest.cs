@@ -31,7 +31,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export
         private readonly Mock<INotificationDataRepository> notificationDataRepository = new Mock<INotificationDataRepository>();
         private readonly Mock<IExportDataRepository> exportDataRepository = new Mock<IExportDataRepository>();
         private readonly Mock<IStringLocalizer<Strings>> localizer = new Mock<IStringLocalizer<Strings>>();
-        private readonly Mock<ILogger> logger = new Mock<ILogger>();
+        private readonly Mock<ILogger<ExportFunction>> logger = new Mock<ILogger<ExportFunction>>();
 
         /// <summary>
         /// gets RunParameters.

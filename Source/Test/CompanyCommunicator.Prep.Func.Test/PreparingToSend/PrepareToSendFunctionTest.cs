@@ -25,7 +25,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test
     public class PrepareToSendFunctionTest
     {
         private readonly Mock<DurableTaskClient> starter = new Mock<DurableTaskClient>("testClient");
-        private readonly Mock<ILogger> log = new Mock<ILogger>();
+        private readonly Mock<ILogger<PrepareToSendFunction>> log = new Mock<ILogger<PrepareToSendFunction>>();
         private readonly Mock<INotificationDataRepository> notificationDataRepository = new Mock<INotificationDataRepository>();
 
         /// <summary>
