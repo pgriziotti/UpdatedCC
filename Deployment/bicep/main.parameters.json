@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "baseResourceName": {
+      "value": "<<value>>"
+    },
+    "userClientId": {
+      "value": "<<value>>"
+    },
+    "userClientSecret": {
+      "value": "<<value>>"
+    },
+    "authorClientId": {
+      "value": "<<value>>"
+    },
+    "authorClientSecret": {
+      "value": "<<value>>"
+    },
+    "graphAppId": {
+      "value": "<<value>>"
+    },
+    "graphAppSecret": {
+      "value": "<<value>>"
+    },
+    "senderUPNList": {
+      "value": "<<value>>"
+    },
+    "masterAdminUpns": {
+      "value": "<<value>>"
+    },
+    "tenantId": {
+      "value": "<<value>>"
+    },
+    "customDomainOption": {
+      "value": "Azure Front Door"
+    },
+    "hostingPlanSku": {
+      "value": "Standard"
+    },
+    "hostingPlanSize": {
+      "value": "2"
+    },
+    "gitRepoUrl": {
+      "value": ""
+    },
+    "gitBranch": {
+      "value": "main"
+    }
+  }
+}

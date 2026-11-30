@@ -1,0 +1,55 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore Source/Microsoft.Teams.Apps.CompanyCommunicator.sln
+
+      - name: Build
+        run: dotnet build Source/Microsoft.Teams.Apps.CompanyCommunicator.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test Source/Microsoft.Teams.Apps.CompanyCommunicator.sln --configuration Release --no-build --logger trx --results-directory TestResults
+
+      - name: Publish test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults
+
+      - name: Publish web app
+        run: dotnet publish Source/CompanyCommunicator/Microsoft.Teams.Apps.CompanyCommunicator.csproj --configuration Release --output publish/app
+
+      - name: Publish prep function
+        run: dotnet publish Source/CompanyCommunicator.Prep.Func/Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.csproj --configuration Release --output publish/prep-function
+
+      - name: Publish send function
+        run: dotnet publish Source/CompanyCommunicator.Send.Func/Microsoft.Teams.Apps.CompanyCommunicator.Send.Func.csproj --configuration Release --output publish/send-function
+
+      - name: Publish data function
+        run: dotnet publish Source/CompanyCommunicator.Data.Func/Microsoft.Teams.Apps.CompanyCommunicator.Data.Func.csproj --configuration Release --output publish/data-function
+
+      - name: Upload publish artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: publish-output
+          path: publish

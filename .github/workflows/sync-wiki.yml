@@ -1,0 +1,46 @@
+name: Sync Wiki
+
+# Replaces the old .travis.yml "WikiUpdate" stage (Travis CI is retired for this
+# repo). Publishes the contents of the /Wiki folder to this repository's GitHub
+# wiki whenever changes land on main.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Wiki/**'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  sync-wiki:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Checkout wiki
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}.wiki
+          path: wiki-checkout
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sync Wiki folder into wiki repo
+        run: |
+          rsync -a --delete --exclude='.git' Wiki/ wiki-checkout/
+
+      - name: Commit and push if changed
+        working-directory: wiki-checkout
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No wiki changes to publish."
+            exit 0
+          fi
+          git add .
+          git commit -m "Wiki update from ${{ github.sha }}"
+          git push
