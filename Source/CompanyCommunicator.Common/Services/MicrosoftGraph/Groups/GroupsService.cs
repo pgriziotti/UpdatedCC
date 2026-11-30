@@ -97,7 +97,13 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Common.Services.MicrosoftGrap
         /// <returns>list of group.</returns>
         private async Task<List<Group>> SearchM365GroupsAsync(string query, int resultCount, bool includeHiddenMembership = false)
         {
-            string filterQuery = $"groupTypes/any(c:c+eq+'Unified') and mailEnabled eq true and (startsWith(mail,'{query}') or startsWith(displayName,'{query}'))";
+            // Note: this filter string must use a real space character between the OData lambda
+            // tokens ("c eq 'Unified'"), not a literal "+". Graph SDK v5's Kiota-based request
+            // adapter properly URL-encodes a literal "+" as "%2B" (unlike the legacy v4 SDK,
+            // which left it unescaped and relied on the server decoding "+" as a space per
+            // application/x-www-form-urlencoded conventions) - sending "%2B" breaks the OData
+            // filter syntax and Graph rejects the request with "Invalid filter clause".
+            string filterQuery = $"groupTypes/any(c:c eq 'Unified') and mailEnabled eq true and (startsWith(mail,'{query}') or startsWith(displayName,'{query}'))";
             var groupsPaged = await this.SearchAsync(filterQuery, resultCount);
             var currentPage = groupsPaged.Value ?? new List<Group>();
             if (includeHiddenMembership)
