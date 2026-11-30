@@ -72,11 +72,11 @@
     react-scripts@4 bundles Webpack 4, which calls Node's crypto.createHash with the
     now-removed-by-default legacy MD4 algorithm. Modern Node.js (>=17) ships OpenSSL 3, which
     rejects that call with ERR_OSSL_EVP_UNSUPPORTED ("digital envelope routines::unsupported"),
-    breaking "npm run build" outright. NODE_OPTIONS=--openssl-legacy-provider restores the old
-    OpenSSL 1.x provider so the existing CRA/Webpack 4 toolchain keeps working. This is a
-    stopgap: the real fix is migrating off Create React App (see
-    Source/CompanyCommunicator/ClientApp/FRONTEND-MODERNIZATION-PLAN.md), which removes the
-    dependency on Webpack 4 entirely.
+    breaking "npm run build" outright. Setting the NODE_OPTIONS environment variable to enable
+    the openssl legacy provider flag restores the old OpenSSL 1.x provider so the existing
+    CRA/Webpack 4 toolchain keeps working. This is a stopgap: the real fix is migrating off
+    Create React App (see Source/CompanyCommunicator/ClientApp/FRONTEND-MODERNIZATION-PLAN.md),
+    which removes the dependency on Webpack 4 entirely.
   -->
   <Target Name="PublishRunWebpack" AfterTargets="ComputeFilesToPublish">
     <!-- As part of publishing, ensure the JS resources are freshly built in production mode -->
