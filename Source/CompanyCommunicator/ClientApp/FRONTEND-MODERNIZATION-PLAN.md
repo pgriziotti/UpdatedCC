@@ -126,6 +126,36 @@ a working build-and-test loop available, not blind)
    migrate to `@fluentui/react-components` v9 as a true, separate follow-up; that is
    explicitly out of scope for this plan).
 
+## Update (2026-11-30): confirmed build-breaking issue, not just a warning
+
+Pushing this migrated code to GitHub Actions (`windows-latest`, Node.js 22 preinstalled on
+the runner) surfaced a **hard build failure**, not just a deprecation warning:
+
+```
+Error: error:0308010C:digital envelope routines::unsupported
+    at Object.createHash (node:crypto:139:10)
+    ... at webpack/lib/util/createHash.js:135:53
+Node.js v22.23.5
+```
+
+Root cause: `react-scripts@4` bundles **Webpack 4**, which calls `crypto.createHash` with a
+legacy hashing algorithm. Node.js 17+ ships **OpenSSL 3**, which rejects that call
+(`ERR_OSSL_EVP_UNSUPPORTED`) unless the legacy provider is explicitly re-enabled. This is a
+well-known, widely-documented CRA/Webpack 4 + modern Node.js incompatibility.
+
+**Stopgap fix applied** (not a long-term solution, just unblocks CI/local builds today):
+`NODE_OPTIONS=--openssl-legacy-provider` is now set around every `npm install`/`npm run
+build` invocation — see `PublishRunWebpack` in
+`Microsoft.Teams.Apps.CompanyCommunicator.csproj` and the `Publish web app` step in
+`.github/workflows/build-and-test.yml`. If you add other places that run `npm` for this
+ClientApp (a new CI job, a local dev script, Kudu/Azure App Service build settings, etc.),
+set the same environment variable there too until Phase B (Vite migration) removes Webpack 4
+entirely.
+
+This is further evidence Phase B shouldn't be deferred indefinitely: the `--openssl-legacy-provider`
+flag is itself a deprecated/discouraged workaround flagged for removal in future Node.js
+majors, so this is borrowed time, not a fix.
+
 ## What was intentionally NOT changed in this pass
 
 - `package.json` dependency versions were left untouched (no React 16→18 bump
