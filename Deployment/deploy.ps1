@@ -285,7 +285,7 @@ function CreateAzureADApp {
     param(
         [Parameter(Mandatory = $true)] [string] $AppName,
 		[Parameter(Mandatory = $false)] [bool] $ResetAppSecret = $true,
-        [Parameter(Mandatory = $false)] [bool] $MultiTenant = $true,
+        [Parameter(Mandatory = $false)] [string] $SignInAudience = 'AzureADMyOrg',
         [Parameter(Mandatory = $false)] [bool] $AllowImplicitFlow
     )
         
@@ -306,7 +306,7 @@ function CreateAzureADApp {
             if ($updateDecision -eq 0) {
                 WriteI -message "Updating the existing app..."
 
-                az ad app update --id $app.appId --available-to-other-tenants $MultiTenant --oauth2-allow-implicit-flow $AllowImplicitFlow
+                az ad app update --id $app.appId --sign-in-audience $SignInAudience --enable-id-token-issuance $AllowImplicitFlow
 
                 WriteI -message "Waiting for app update to finish..."
 
@@ -319,7 +319,12 @@ function CreateAzureADApp {
             }
         } else {
             # Create Azure AD app registration using CLI
-             az ad app create --display-name $appName --available-to-other-tenants $MultiTenant --oauth2-allow-implicit-flow $AllowImplicitFlow
+            # Note: the app registration's sign-in audience (single-tenant / AzureADMyOrg by default)
+            # must match the msaAppType/msaAppTenantId configured for the matching Bot Service
+            # resource in the ARM/Bicep template - the Azure Bot Service no longer supports creating
+            # multitenant bots, so this must stay single-tenant unless the Bicep template is also
+            # updated to request a multitenant Bot Service.
+             az ad app create --display-name $appName --sign-in-audience $SignInAudience --enable-id-token-issuance $AllowImplicitFlow
 
             WriteI -message "Waiting for app creation to finish..."
 
@@ -686,126 +691,87 @@ function ADAppUpdate {
             $configAppUrl = "https://$azureDomainBase"
             $RedirectUris = ($configAppUrl + '/signin-simple-end')
             $IdentifierUris = "api://$azureDomainBase"
-            $appName = $parameters.baseResourceName.Value
 
-    function CreatePreAuthorizedApplication(
-        [string] $applicationIdToPreAuthorize,
-        [string] $scopeId) {
-        $preAuthorizedApplication = New-Object 'Microsoft.Open.MSGraph.Model.PreAuthorizedApplication'
-        $preAuthorizedApplication.AppId = $applicationIdToPreAuthorize
-        $preAuthorizedApplication.DelegatedPermissionIds = @($scopeId)
-        return $preAuthorizedApplication
-    }
-
-    function CreateScope(
-        [string] $value,
-        [string] $userConsentDisplayName,
-        [string] $userConsentDescription,
-        [string] $adminConsentDisplayName,
-        [string] $adminConsentDescription) {
-        $scope = New-Object Microsoft.Open.MsGraph.Model.PermissionScope
-        $scope.Id = New-Guid
-        $scope.Value = $value
-        $scope.UserConsentDisplayName = $userConsentDisplayName
-        $scope.UserConsentDescription = $userConsentDescription
-        $scope.AdminConsentDisplayName = $adminConsentDisplayName
-        $scope.AdminConsentDescription = $adminConsentDescription
-        $scope.IsEnabled = $true
-        $scope.Type = "User"
-        return $scope
-    }
-
-    # Grant Admin consent
-    GrantAdminConsent $configAppId
-    
     # set subscription
     az account set --subscription $parameters.subscriptionId.Value
 
-    # Assigning graph permissions  
-    az ad app update --id $configAppId --required-resource-accesses './AadAppManifest.json'    
+    # Assigning graph permissions (must happen before granting admin consent below)
+    az ad app update --id $configAppId --required-resource-accesses './AadAppManifest.json'
 
-    Import-Module AzureAD
+    # Grant Admin consent
+    GrantAdminConsent $configAppId
 
-
-    $apps = Get-AzureADApplication -Filter "DisplayName eq '$appName'"
-
-    if (0 -eq $apps.Length) {
-        $eachApp = New-AzureADApplication -DisplayName $appName
-    } else {
-        $eachApp = $apps[0]
-    }
-
-    $applicationObjectId = $eachApp.ObjectId
-
-    $app = Get-AzureADMSApplication -ObjectId $applicationObjectId
-
-    # Do nothing if the app has already been configured
-    if ($app.IdentifierUris.Count -gt 0) {
-        WriteS -message "`Graph application is already configured."
+    # Do nothing if the app has already been configured (idempotent re-run)
+    $existingIdentifierUris = az ad app show --id $configAppId --query "identifierUris" -o json | ConvertFrom-Json
+    if ($existingIdentifierUris.Count -gt 0) {
+        WriteS -message "Graph application is already configured."
         return
     }
     WriteI -message "`nUpdating graph app..."
 
-    #Removing default scope user_impersonation
-    $DEFAULT_SCOPE=$(az ad app show --id $configAppId | jq '.oauth2Permissions[0].isEnabled = false' | jq -r '.oauth2Permissions')
-    $DEFAULT_SCOPE>>scope.json
-    az ad app update --id $configAppId --set oauth2Permissions=@scope.json
-    Remove-Item .\scope.json
-    az ad app update --id $configAppId --remove oauth2Permissions
-    
-    #Re-assign app detail after removing default scope user_impersonation
-    $apps = Get-AzureADApplication -Filter "DisplayName eq '$appName'"
+    # Many tenants enforce a security policy that blocks assigning an Application ID URI on a
+    # non-verified custom domain (such as the Front Door hostname used here) unless the app has
+    # already opted in to v2 access tokens. Set this first, in its own call, before attempting to
+    # set the identifier URI below.
+    az ad app update --id $configAppId --set api.requestedAccessTokenVersion=2
+    WriteI -message "Requested access token version set to 2."
 
-    if (0 -eq $apps.Length) {
-        $eachApp = New-AzureADApplication -DisplayName $appName
-    } else {
-        $eachApp = $apps[0]
-    }
-
-    $applicationObjectId = $eachApp.ObjectId
-
-    $app = Get-AzureADMSApplication -ObjectId $applicationObjectId
-
-    # Expose an API
-    $appId = $app.AppId
-
+    # Expose an API: set the Application ID URI
     az ad app update --id $configAppId --identifier-uris $IdentifierUris
-    WriteI -message "App URI set"        
-            
-    $configApp = az ad app update --id $configAppId --reply-urls $RedirectUris
-    WriteI -message "App reply-urls set"  
-            
+    WriteI -message "App URI set"
+
+    # Set the sign-in redirect URI used by the Simple Auth sign-in flow, and enable ID token
+    # issuance via the OAuth2 implicit flow - required by Source/CompanyCommunicator/ClientApp's
+    # signin-simple-end page, which reads the id_token from the redirect URL fragment.
+    az ad app update --id $configAppId --web-redirect-uris $RedirectUris
+    az ad app update --id $configAppId --set web.implicitGrantSettings.enableIdTokenIssuance=true
+    WriteI -message "App redirect URI and ID token issuance set"
+
     az ad app update --id $configAppId --optional-claims './AadOptionalClaims.json'
     WriteI -message "App optionalclaim set."
-                    
-    # Create access_as_user scope
-    # Add all existing scopes first
-    $scopes = New-Object System.Collections.Generic.List[Microsoft.Open.MsGraph.Model.PermissionScope]
-    $app.Api.Oauth2PermissionScopes | foreach-object { $scopes.Add($_) }
-    $scope = CreateScope -value "access_as_user"  `
-        -userConsentDisplayName "Access the API as the current logged-in user."  `
-        -userConsentDescription "Access the API as the current logged-in user."  `
-        -adminConsentDisplayName "Access the API as the current logged-in user."  `
-        -adminConsentDescription "Access the API as the current logged-in user."
-    $scopes.Add($scope)
-    $app.Api.Oauth2PermissionScopes = $scopes
-    Set-AzureADMSApplication -ObjectId $app.Id -Api $app.Api
-    WriteI -message "Scope access_as_user added."
-             
-    # Authorize Teams mobile/desktop client and Teams web client to access API
-    $preAuthorizedApplications = New-Object 'System.Collections.Generic.List[Microsoft.Open.MSGraph.Model.PreAuthorizedApplication]'
-    $teamsRichClientPreauthorization = CreatePreAuthorizedApplication `
-        -applicationIdToPreAuthorize '1fec8e78-bce4-4aaf-ab1b-5451cc387264' `
-        -scopeId $scope.Id
-    $teamsWebClientPreauthorization = CreatePreAuthorizedApplication `
-        -applicationIdToPreAuthorize '5e3ce6c0-2b1f-4285-8d4b-75ee78787346' `
-        -scopeId $scope.Id
-    $preAuthorizedApplications.Add($teamsRichClientPreauthorization)
-    $preAuthorizedApplications.Add($teamsWebClientPreauthorization)   
-    $app = Get-AzureADMSApplication -ObjectId $applicationObjectId
-    $app.Api.PreAuthorizedApplications = $preAuthorizedApplications
-    Set-AzureADMSApplication -ObjectId $app.Id -Api $app.Api
-    WriteI -message "Teams mobile/desktop and web clients applications pre-authorized."
+
+    # Create the access_as_user delegated scope and pre-authorize the standard Teams
+    # desktop/mobile and web clients to access it, replacing any default auto-generated scope.
+    # This is done with a single Microsoft Graph PATCH (az rest) instead of the AzureAD PowerShell
+    # module, which Microsoft has deprecated/retired.
+    $scopeId = (New-Guid).Guid
+    $apiBody = @{
+        api = @{
+            oauth2PermissionScopes    = @(
+                @{
+                    id                      = $scopeId
+                    adminConsentDescription = "Access the API as the current logged-in user."
+                    adminConsentDisplayName = "Access the API as the current logged-in user."
+                    userConsentDescription  = "Access the API as the current logged-in user."
+                    userConsentDisplayName  = "Access the API as the current logged-in user."
+                    value                   = "access_as_user"
+                    type                    = "User"
+                    isEnabled               = $true
+                }
+            )
+            preAuthorizedApplications = @(
+                @{
+                    appId                  = '1fec8e78-bce4-4aaf-ab1b-5451cc387264' # Teams desktop/mobile client
+                    delegatedPermissionIds = @($scopeId)
+                },
+                @{
+                    appId                  = '5e3ce6c0-2b1f-4285-8d4b-75ee78787346' # Teams web client
+                    delegatedPermissionIds = @($scopeId)
+                }
+            )
+        }
+    } | ConvertTo-Json -Depth 10
+
+    # Resolve the application's Graph object id (distinct from its appId/clientId) - the Graph
+    # PATCH endpoint for applications is keyed by object id.
+    $appObjectId = az ad app show --id $configAppId --query id -o tsv
+
+    $apiBodyFile = Join-Path $PSScriptRoot 'apiBody.tmp.json'
+    $apiBody | Set-Content -Path $apiBodyFile -Encoding utf8
+    az rest --method PATCH --uri "https://graph.microsoft.com/v1.0/applications/$appObjectId" --headers "Content-Type=application/json" --body "@$apiBodyFile"
+    Remove-Item $apiBodyFile -ErrorAction SilentlyContinue
+
+    WriteI -message "Scope access_as_user added and Teams clients pre-authorized."
 }
 
 # update app name
@@ -816,19 +782,7 @@ function ADAppUpdateDisplayName{
         [Parameter(Mandatory = $true)] $newName
     )
 
-    $apps = Get-AzureADApplication -Filter "DisplayName eq '$currentName'"
-
-    if (0 -eq $apps.Length) {
-        $app = New-AzureADApplication -DisplayName $currentName
-    } else {
-        $eachApp = $apps[0]
-    }
-
-    $applicationObjectId = $eachApp.ObjectId
-
-    $app = Get-AzureADMSApplication -ObjectId $applicationObjectId
-
-    az ad app update --id $appId --set DisplayName=$newName 	
+    az ad app update --id $appId --display-name $newName
 }
 
 # Removing existing access of app.
@@ -838,20 +792,10 @@ function FormatAADApp {
         [Parameter(Mandatory = $true)] $appName
     )
 
-    $apps = Get-AzureADApplication -Filter "DisplayName eq '$appName'"
+    $existingIdentifierUris = az ad app show --id $appId --query "identifierUris" -o json | ConvertFrom-Json
 
-    if (0 -eq $apps.Length) {
-        $eachApp = New-AzureADApplication -DisplayName $appName
-    } else {
-        $eachApp = $apps[0]
-    }
-
-    $applicationObjectId = $eachApp.ObjectId
-
-    $app = Get-AzureADMSApplication -ObjectId $applicationObjectId
-
-    # Do nothing if the app has already been configured
-    if ($app.IdentifierUris.Count -eq 0) {
+    # Do nothing if the app has already been reset to its defaults
+    if ($existingIdentifierUris.Count -eq 0) {
         WriteS -message "`n app already configured."
         return
     }
@@ -859,15 +803,32 @@ function FormatAADApp {
     WriteI -message "`nUpdating app..."
     $IdentifierUris = "api://$appId"
 
-    $DEFAULT_SCOPE=$(az ad app show --id $appId | jq '.oauth2Permissions[0].isEnabled = false' | jq -r '.oauth2Permissions')
-    $DEFAULT_SCOPE>>scope.json
-    az ad app update --id $appId --set oauth2Permissions=@scope.json
-    Remove-Item .\scope.json
-    az ad app update --id $appId --remove oauth2Permissions
-    az ad app update --id $appId --set oauth2AllowIdTokenImplicitFlow=false
-    az ad app update --id $appId --remove replyUrls --remove IdentifierUris
+    # Disable then remove any existing delegated scope(s) - Microsoft Graph requires a scope to be
+    # disabled before it can be removed from api.oauth2PermissionScopes, so this has to be two
+    # separate PATCH calls.
+    $existingScopesJson = az ad app show --id $appId --query "api.oauth2PermissionScopes" -o json
+    $existingScopes = $existingScopesJson | ConvertFrom-Json
+    if ($existingScopes -and $existingScopes.Count -gt 0) {
+        foreach ($existingScope in $existingScopes) { $existingScope.isEnabled = $false }
+
+        $disableBody = @{ api = @{ oauth2PermissionScopes = $existingScopes } } | ConvertTo-Json -Depth 10
+        $disableBodyFile = Join-Path $PSScriptRoot 'disableScopes.tmp.json'
+        $disableBody | Set-Content -Path $disableBodyFile -Encoding utf8
+        $appObjectId = az ad app show --id $appId --query id -o tsv
+        az rest --method PATCH --uri "https://graph.microsoft.com/v1.0/applications/$appObjectId" --headers "Content-Type=application/json" --body "@$disableBodyFile"
+        Remove-Item $disableBodyFile -ErrorAction SilentlyContinue
+
+        $clearBody = @{ api = @{ oauth2PermissionScopes = @() } } | ConvertTo-Json -Depth 10
+        $clearBodyFile = Join-Path $PSScriptRoot 'clearScopes.tmp.json'
+        $clearBody | Set-Content -Path $clearBodyFile -Encoding utf8
+        az rest --method PATCH --uri "https://graph.microsoft.com/v1.0/applications/$appObjectId" --headers "Content-Type=application/json" --body "@$clearBodyFile"
+        Remove-Item $clearBodyFile -ErrorAction SilentlyContinue
+    }
+
+    az ad app update --id $appId --set web.implicitGrantSettings.enableIdTokenIssuance=false
+    az ad app update --id $appId --remove web.redirectUris --remove identifierUris
     az ad app update --id $appId --identifier-uris "$IdentifierUris"
-    az ad app update --id $appId --remove IdentifierUris
+    az ad app update --id $appId --remove identifierUris
     az ad app update --id $appId --optional-claims './AadOptionalClaims_Reset.json'
     az ad app update --id $appId --remove requiredResourceAccess
 }
@@ -946,7 +907,7 @@ function logout {
         $updatedecision = $host.ui.promptforchoice($confirmationtitle, $confirmationquestion, $confirmationchoices, 1)
         if ($updatedecision -eq 0) {
             WriteI -message "Installing Azure CLI ..."
-            Invoke-WebRequest -Uri https://azcliprod.blob.core.windows.net/msi/azure-cli-2.30.0.msi -OutFile .\AzureCLI.msi; Start-Process msiexec.exe -Wait -ArgumentList '/I AzureCLI.msi /quiet'; rm .\AzureCLI.msi
+            Invoke-WebRequest -Uri https://aka.ms/installazurecliwindows -OutFile .\AzureCLI.msi; Start-Process msiexec.exe -Wait -ArgumentList '/I AzureCLI.msi /quiet'; rm .\AzureCLI.msi
             WriteS -message "Azure CLI is installed! Please close this PowerShell window and re-run this script in a new PowerShell session."
             EXIT
         } else {
@@ -967,13 +928,6 @@ function logout {
         $isAvailable = $false
     }
 
-    if ((Get-Module -ListAvailable -Name "AzureAD")) {
-        WriteI -message "AzureAD module is available."
-    } else {
-        WriteW -message "AzureAD module is missing."
-        $isAvailable = $false
-    }
-
     if ((Get-Module -ListAvailable -Name "WriteAscii")) {
         WriteI -message "WriteAscii module is available."
     } else {
@@ -983,7 +937,7 @@ function logout {
 
     if (-not $isAvailable)
     {
-        $confirmationTitle = WriteI -message "The script requires the following modules to deploy: `n 1.Az module`n 2.AzureAD module `n 3.WriteAscii module`nIf you proceed, the script will install the missing modules."
+        $confirmationTitle = WriteI -message "The script requires the following modules to deploy: `n 1.Az module`n 2.WriteAscii module`nIf you proceed, the script will install the missing modules."
         $confirmationQuestion = "Do you want to proceed?"
         $confirmationChoices = "&Yes", "&No" # 0 = Yes, 1 = No
                 
@@ -994,11 +948,6 @@ function logout {
                     Install-Module Az -AllowClobber -Scope CurrentUser
                 }
 
-                if (-not (Get-Module -ListAvailable -Name "AzureAD")) {
-                    WriteI -message"Installing AzureAD module..."
-                    Install-Module AzureAD -Scope CurrentUser -Force
-                }
-                
                 if (-not (Get-Module -ListAvailable -Name "WriteAscii")) {
                     WriteI -message "Installing WriteAscii module..."
                     Install-Module WriteAscii -Scope CurrentUser -Force
@@ -1035,8 +984,7 @@ function logout {
         EXIT
     }
 
-    WriteI -message "Azure AD sign-in..."
-    $ADaccount = Connect-AzureAD -Tenant $parameters.subscriptionTenantId.Value -ErrorAction Stop
+    WriteI -message "Azure AD sign-in complete via 'az login' above."
     $userAlias = (($user | ConvertFrom-Json) | where {$_.id -eq $parameters.subscriptionId.Value}).user.name
 
 # Validate the name of resources to be created.
@@ -1057,7 +1005,7 @@ function logout {
 	}
 	else
 	{
-		$userAppCred = CreateAzureADApp $usersApp
+		$userAppCred = CreateAzureADApp -AppName $usersApp -SignInAudience 'AzureADMyOrg'
 		if ($null -eq $userAppCred) {
 			WriteE -message "Failed to create or update User app in Azure Active Directory. Exiting..."
 			logout
@@ -1073,7 +1021,7 @@ function logout {
 	}
 	else
 	{
-		$authorAppCred = CreateAzureADApp $authorsApp
+		$authorAppCred = CreateAzureADApp -AppName $authorsApp -SignInAudience 'AzureADMyOrg'
 		if ($null -eq $authorAppCred) {
         WriteE -message "Failed to create or update the Author app in Azure Active Directory. Exiting..."
         logout
@@ -1083,7 +1031,7 @@ function logout {
 
 # Create Company Communicator App
 	$graphApp = $parameters.baseResourceName.Value
-	$graphAppCred = CreateAzureADApp -AppName $graphApp -ResetAppSecret $True -MultiTenant $False
+	$graphAppCred = CreateAzureADApp -AppName $graphApp -ResetAppSecret $True -SignInAudience 'AzureADMyOrg'
 	if ($null -eq $graphAppCred) {
 		WriteE -message "Failed to create or update the main app in Azure Active Directory. Exiting..."
 		logout
