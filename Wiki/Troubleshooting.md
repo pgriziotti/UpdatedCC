@@ -258,3 +258,18 @@ The above error occurs when default node version of app service points to the ol
 
 # Didn't find your problem here?
 Please report the issue [here](https://github.com/OfficeDev/microsoft-teams-company-communicator-app/issues/new)
+
+## 15. Deployed successfully, but Web App returns HTTP 500.30 or shows a generic 500 on API calls / Key Vault references fail to resolve
+
+If your tenant enforces governance policies at the management group level (e.g. an
+assignment that forces `publicNetworkAccess: Disabled` on every new storage account or Key
+Vault), the deployment can succeed while the storage account or Key Vault network access gets
+silently locked down afterwards, causing misleading 403/500 errors that look like RBAC or
+authentication bugs. See the dedicated
+[.NET 8 / modern Azure services migration guide](Dotnet8-azure-modernization-guide#5-tenant-governance-policies-forcing-network-lockdown-environment-specific)
+for how to diagnose and fix this with a scoped policy exemption.
+
+If you manually regenerated an Azure AD app registration's client secret and Graph API calls
+started failing with `AADSTS7000215: Invalid client secret provided`, see
+[the Key Vault secret version pinning section](Dotnet8-azure-modernization-guide#6-key-vault-secret-version-pinning-breaks-after-manually-regenerating-a-secret)
+of the same guide.

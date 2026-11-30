@@ -23,6 +23,7 @@ It provides a foundation to build custom targeted communication capabilities suc
   * [v4](v4-migration-guide)
   * [v3](v3-migration-guide)
   * [v2](v2-migration-guide)
+* [.NET 8 / modern Azure services migration guide](Dotnet8-azure-modernization-guide)
 * [Scaling Company Communicator](Scale-app)
 * [Extending Company Communicator](Taking-it-further)
 * [Release Notes](Release-notes)
