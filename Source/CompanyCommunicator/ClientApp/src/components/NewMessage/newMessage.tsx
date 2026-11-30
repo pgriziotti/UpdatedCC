@@ -21,10 +21,7 @@ import { TFunction } from "i18next";
 import { OpenUrlAction } from 'adaptivecards';
 import { Icon, TooltipHost } from 'office-ui-fabric-react';
 import axios from '../../apis/axiosJWTDecorator';
-//let baseAxiosUrl = getBaseUrl() + '/api';
-//Temporary fix to bypass Front Door due to the recent changes in the authentication flow that removed
-//authentication headers from all calls to the APIs
-let baseAxiosUrl = getBaseUrl().replace("azurefd", "azurewebsites") + '/api';
+let baseAxiosUrl = getBaseUrl() + '/api';
 
 //image types valid for the upload
 const validImageTypes = ['image/gif', 'image/jpeg', 'image/png', 'image/jpg'];
@@ -222,11 +219,11 @@ class NewMessage extends React.Component<INewMessageProps, formState> {
         let url = baseAxiosUrl + "/options";
 
         try {
-            var response = await axios.get(url);
+            const response = await axios.get(url);
             this.setState({ maxNumberOfTeams: response.data });
         }
-        catch {
-            this.setState({ maxNumberOfTeams: response.data })
+        catch (error) {
+            console.error("Error retrieving max number of teams: ", error);
         }
 
         // get teams context variables and store in the state
