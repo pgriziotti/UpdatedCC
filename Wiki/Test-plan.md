@@ -274,6 +274,36 @@ fixed during this migration session (`ArgumentNullException: Value cannot be nul
       not falling back to raw localization keys or English in a non-English session.
 - [ ] Confirm date/time pickers for scheduling behave correctly under a non-US locale.
 
+### 6.1 Italian (`it-IT`) — added this migration cycle, needs a first real QA pass
+- [ ] Switch Teams display language to Italian and reload the Authors tab (or append
+      `?locale=it-IT` directly if testing outside Teams) — confirm every string in the tab
+      list, New message dialog, Send confirmation, Status view, and Manage Groups dialog is
+      translated (no raw `i18next` keys, no English fallback) against
+      `locales/it-IT/translation.json` (136/136 keys present, parity-checked against
+      `en-US`).
+- [ ] **String-length / layout regression pass (Italian translations run longer than
+      English for several UI-visible strings)** — specifically re-check these elements
+      visually, since Fluent UI buttons/tabs auto-size but a narrow Teams task-module dialog
+      has limited horizontal room:
+  - [ ] The 3 tab titles together ("Bozze messaggi" / "Messaggi pianificati" / "Messaggi
+        inviati") — confirm none wraps or gets clipped when all three sit side-by-side in
+        the tab bar, especially at a narrower Teams window width.
+  - [ ] The wizard footer buttons **Indietro**/**Avanti** (Back/Next, +100%/+50% chars vs
+        English) in the New message dialog — confirm the button row doesn't wrap awkwardly.
+  - [ ] **Visualizza stato** (View status, +45%) and **Nuovo messaggio** (New message, +36%)
+        — confirm no truncation in the messages list action area.
+  - [ ] The **(+) Add button** tooltip ("Aggiungi", +167% vs "Add") is NOT a layout risk —
+        it's an icon-only circular button (`title` attribute = tooltip text only, no visible
+        button label), skip visual concern here, just confirm the tooltip text itself reads
+        correctly on hover.
+- [ ] `appsettings.json`'s `i18n.SupportedCultures` was updated to `en-US,it-IT` for this
+      cycle — confirm no other previously-working locale regressed (the other 11 real locale
+      folders predate this change and were already working via the client-side
+      `?locale=` query param independent of this server-side setting; this list was already
+      out of sync with the full `/locales` folder before this change — not a new issue, but
+      worth a quick smoke check on one other locale, e.g. `fr-FR`, to confirm the shared
+      i18n pipeline wasn't broken by this edit).
+
 ---
 
 ## Phase 7 — Non-functional / regression checks specific to this migration
