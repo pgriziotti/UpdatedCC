@@ -69,6 +69,18 @@ SET MSBUILD_PATH=%ProgramFiles(x86)%\MSBuild\14.0\Bin\MSBuild.exe
 
 echo Handling ASP.NET Core Web Application deployment.
 
+:: react-scripts@4 (Create React App, Webpack 4) calls Node's crypto.createHash with a legacy
+:: hash algorithm that OpenSSL 3 (used by Node.js >=17, including the Kudu build environment)
+:: rejects by default with ERR_OSSL_EVP_UNSUPPORTED ("digital envelope routines::unsupported").
+:: --openssl-legacy-provider restores the old OpenSSL 1.x provider so the existing CRA/Webpack 4
+:: toolchain keeps working. CI=false preserves CRA's normal local-dev behavior (warn, don't fail)
+:: instead of treating every pre-existing ESLint warning as a hard build error, which Kudu's
+:: deployment environment otherwise triggers automatically. See
+:: Source\CompanyCommunicator\ClientApp\FRONTEND-MODERNIZATION-PLAN.md for the real, long-term
+:: fix (moving off Create React App).
+SET NODE_OPTIONS=--openssl-legacy-provider
+SET CI=false
+
 :: 1. Restore nuget packages
 echo Restoring NuGet packages
 call :ExecuteCmd dotnet restore "%DEPLOYMENT_SOURCE%\Source\Microsoft.Teams.Apps.CompanyCommunicator.sln"
