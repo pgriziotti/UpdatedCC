@@ -571,7 +571,15 @@ resource botAppSettings 'Microsoft.Web/sites/config@2023-12-01' = {
     // supports TokenCredential / managed identity (see UseManagedIdentity + StorageAccountName
     // below, already wired for that purpose).
     StorageAccountConnectionString: ''
-    ServiceBusConnection: '@Microsoft.KeyVault(SecretUri=${serviceBusSecret_kv.properties.secretUriWithVersion})'
+    // Identity-based Service Bus connection (same reasoning as AzureWebJobsStorage__accountName
+    // below): some tenants enforce a policy that disables SAS/local auth on Service Bus
+    // namespaces (disableLocalAuth=true), which breaks the classic connection-string-based
+    // ServiceBusConnection setting with "LocalAuthDisabled: SAS authentication has been
+    // disabled for the namespace". The Service Bus triggers/bindings support identity-based
+    // connections via the "<ConnectionName>__fullyQualifiedNamespace" setting, resolved using
+    // the app's managed identity (which already holds the "Azure Service Bus Data Owner" role
+    // assigned below). This works in both governed and ungoverned tenants.
+    ServiceBusConnection__fullyQualifiedNamespace: '${serviceBusNamespaceName}.servicebus.windows.net'
     ServiceBusNamespace: '${serviceBusNamespaceName}.servicebus.windows.net'
     StorageAccountName: storageAccountName
     UseManagedIdentity: 'true'
@@ -654,7 +662,7 @@ resource prepFunctionAppSettings 'Microsoft.Web/sites/config@2023-12-01' = {
     GraphAppId: graphAppId
     GraphAppPassword: '@Microsoft.KeyVault(SecretUri=${graphAppSecret_kv.properties.secretUriWithVersion})'
     StorageAccountConnectionString: ''
-    ServiceBusConnection: '@Microsoft.KeyVault(SecretUri=${serviceBusSecret_kv.properties.secretUriWithVersion})'
+    ServiceBusConnection__fullyQualifiedNamespace: '${serviceBusNamespaceName}.servicebus.windows.net'
     ServiceBusNamespace: '${serviceBusNamespaceName}.servicebus.windows.net'
     StorageAccountName: storageAccountName
     UseManagedIdentity: 'true'
@@ -732,7 +740,7 @@ resource sendFunctionAppSettings 'Microsoft.Web/sites/config@2023-12-01' = {
     UserAppId: userClientId
     UserAppPassword: '@Microsoft.KeyVault(SecretUri=${userAppSecret_kv.properties.secretUriWithVersion})'
     StorageAccountConnectionString: ''
-    ServiceBusConnection: '@Microsoft.KeyVault(SecretUri=${serviceBusSecret_kv.properties.secretUriWithVersion})'
+    ServiceBusConnection__fullyQualifiedNamespace: '${serviceBusNamespaceName}.servicebus.windows.net'
     ServiceBusNamespace: '${serviceBusNamespaceName}.servicebus.windows.net'
     StorageAccountName: storageAccountName
     UseManagedIdentity: 'true'
@@ -805,7 +813,7 @@ resource dataFunctionAppSettings 'Microsoft.Web/sites/config@2023-12-01' = {
     AuthorAppId: authorClientId
     AuthorAppPassword: '@Microsoft.KeyVault(SecretUri=${authorAppSecret_kv.properties.secretUriWithVersion})'
     StorageAccountConnectionString: ''
-    ServiceBusConnection: '@Microsoft.KeyVault(SecretUri=${serviceBusSecret_kv.properties.secretUriWithVersion})'
+    ServiceBusConnection__fullyQualifiedNamespace: '${serviceBusNamespaceName}.servicebus.windows.net'
     ServiceBusNamespace: '${serviceBusNamespaceName}.servicebus.windows.net'
     StorageAccountName: storageAccountName
     UseManagedIdentity: 'true'
