@@ -62,7 +62,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func
             [ServiceBusTrigger(ExportQueue.QueueName, Connection = ExportQueue.ServiceBusConnectionConfigurationKey)]
             string myQueueItem,
             [DurableClient] DurableTaskClient starter,
-            ILogger log)
+            ILogger<ExportFunction> log)
         {
             if (myQueueItem == null)
             {

@@ -47,7 +47,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func
             [ServiceBusTrigger(PrepareToSendQueue.QueueName, Connection = PrepareToSendQueue.ServiceBusConnectionConfigurationKey)]
             string myQueueItem,
             [DurableClient] DurableTaskClient starter,
-            ILogger log)
+            ILogger<PrepareToSendFunction> log)
         {
             // Get Notification Data
             var queueMessageContent = JsonConvert.DeserializeObject<PrepareToSendQueueMessageContent>(myQueueItem);
