@@ -52,6 +52,12 @@ jobs:
           path: TestResults
 
       - name: Publish web app
+        env:
+          # react-scripts@4 (Create React App, Webpack 4) breaks on Node's OpenSSL 3 default
+          # provider; see Microsoft.Teams.Apps.CompanyCommunicator.csproj's PublishRunWebpack
+          # target comment and Source/CompanyCommunicator/ClientApp/FRONTEND-MODERNIZATION-PLAN.md
+          # for the real fix (move off CRA).
+          NODE_OPTIONS: --openssl-legacy-provider
         run: dotnet publish Source/CompanyCommunicator/Microsoft.Teams.Apps.CompanyCommunicator.csproj --configuration Release --output publish/app
 
       - name: Publish prep function
