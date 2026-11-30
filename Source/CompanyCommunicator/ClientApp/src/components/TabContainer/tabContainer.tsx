@@ -8,6 +8,7 @@ import DraftMessages from '../DraftMessages/draftMessages';
 import ScheduledMessages from '../ScheduledMessages/ScheduledMessages';
 import './tabContainer.scss';
 import * as microsoftTeams from "@microsoft/teams-js";
+import { openDialog, submitDialog } from '../../apis/teamsDialogHelper';
 import { getBaseUrl } from '../../configVariables';
 import { Accordion, Button, Flex, FlexItem, Tooltip, Label } from '@fluentui/react-northstar';
 import { getDraftMessagesList, getScheduledMessagesList } from '../../actions';
@@ -61,10 +62,10 @@ class TabContainer extends React.Component<ITaskInfoProps, ITabContainerState> {
         this.escFunction = this.escFunction.bind(this);
     }
 
-    public componentDidMount() {
+    public async componentDidMount() {
         const setState = this.setState.bind(this);
 
-        microsoftTeams.initialize();
+        await microsoftTeams.app.initialize();
         //- Handle the Esc key
         document.addEventListener("keydown", this.escFunction, false);
 
@@ -72,16 +73,17 @@ class TabContainer extends React.Component<ITaskInfoProps, ITabContainerState> {
         // decides if the save is enabled or not
         this.getAppSettings().then(() => {
             setState({ loading: false });
+        }).catch(() => {
+            setState({ loading: false });
         });
 
         // get teams context variables and store in the state
-        microsoftTeams.getContext(context => {
-            setState({
-                channelId: context.channelId,
-                channelName: context.channelName,
-                teamName: context.teamName,
-                userPrincipalName: context.userPrincipalName
-            });
+        const context = await microsoftTeams.app.getContext();
+        setState({
+            channelId: context.channel?.id,
+            channelName: context.channel?.displayName,
+            teamName: context.team?.displayName,
+            userPrincipalName: context.user?.userPrincipalName
         });
     }
 
@@ -91,7 +93,7 @@ class TabContainer extends React.Component<ITaskInfoProps, ITabContainerState> {
 
     public escFunction(event: any) {
         if (event.keyCode === 27 || (event.key === "Escape")) {
-            microsoftTeams.tasks.submitTask();
+            submitDialog();
         }
     }
 
@@ -218,7 +220,7 @@ class TabContainer extends React.Component<ITaskInfoProps, ITabContainerState> {
             
         };
 
-        microsoftTeams.tasks.startTask(taskInfo, submitHandler);
+        openDialog(taskInfo, submitHandler);
     }
 
     public ManageGroups = () => {
@@ -232,7 +234,7 @@ class TabContainer extends React.Component<ITaskInfoProps, ITabContainerState> {
             fallbackUrl: strUrl,
         }
 
-        microsoftTeams.tasks.startTask(taskInfo);
+        openDialog(taskInfo);
     }
 
     // get the app configuration values and set targeting mode from app settings

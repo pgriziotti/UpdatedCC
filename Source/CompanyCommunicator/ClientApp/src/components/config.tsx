@@ -41,32 +41,36 @@ class Configuration extends React.Component<ConfigProps, IConfigState> {
         }
     }
 
-    public componentDidMount() {
+    public async componentDidMount() {
         const setState = this.setState.bind(this);
-        microsoftTeams.initialize();
+        await microsoftTeams.app.initialize();
 
-        microsoftTeams.settings.registerOnSaveHandler((saveEvent) => {
-            microsoftTeams.settings.setSettings({
+        microsoftTeams.pages.config.registerOnSaveHandler((saveEvent) => {
+            microsoftTeams.pages.config.setConfig({
                 entityId: "Company_Communicator_App",
                 contentUrl: this.state.url,
                 suggestedDisplayName: "Company Communicator",
+            }).then(() => {
+                saveEvent.notifySuccess();
+            }).catch(() => {
+                saveEvent.notifyFailure();
             });
-            saveEvent.notifySuccess();
         });
 
         // get teams context variables and store in the state
-        microsoftTeams.getContext(context => {
-            setState({
-                channelId: context.channelId,
-                channelName: context.channelName,
-                teamName: context.teamName,
-                userPrincipalName: context.userPrincipalName
-            });
+        const context = await microsoftTeams.app.getContext();
+        setState({
+            channelId: context.channel?.id,
+            channelName: context.channel?.displayName,
+            teamName: context.team?.displayName,
+            userPrincipalName: context.user?.userPrincipalName
         });
 
         // get the app settings and based on the targeting configuration and user id 
         // decides if the save is enabled or not
         this.getAppSettings().then(() => {
+            setState({ loading: false });
+        }).catch(() => {
             setState({ loading: false });
         });
     }
@@ -111,7 +115,7 @@ class Configuration extends React.Component<ConfigProps, IConfigState> {
         if (this.targetingEnabled) {
             if (isMaster) {
                 //enables the teams save button if the user is master admin
-                microsoftTeams.settings.setValidityState(true);
+                microsoftTeams.pages.config.setValidityState(true);
                 return (
                     <div>
                         <h3>{this.localize("TargetingConfig")}</h3>
@@ -132,7 +136,7 @@ class Configuration extends React.Component<ConfigProps, IConfigState> {
 
         } else {
             //enables the teams save button when targeting is not enabled
-            microsoftTeams.settings.setValidityState(true);
+            microsoftTeams.pages.config.setValidityState(true);
             return (
                 <div>
                     <h3>{this.localize("ConfigSave")}</h3>

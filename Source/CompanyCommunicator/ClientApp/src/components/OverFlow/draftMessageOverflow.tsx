@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { withTranslation, WithTranslation } from "react-i18next";
 import { Menu, MoreIcon } from '@fluentui/react-northstar';
 import * as microsoftTeams from "@microsoft/teams-js";
+import { openDialog } from '../../apis/teamsDialogHelper';
 
 import { getBaseUrl } from '../../configVariables';
 import { selectMessage, getMessagesList, getDraftMessagesList } from '../../actions';
@@ -46,13 +47,12 @@ class Overflow extends React.Component<OverflowProps, OverflowState> {
         };
     }
 
-    public componentDidMount() {
-        microsoftTeams.initialize();
-        microsoftTeams.getContext((context) => {
-            this.setState({
-                teamsTeamId: context.teamId,
-                teamsChannelId: context.channelId,
-            });
+    public async componentDidMount() {
+        await microsoftTeams.app.initialize();
+        const context = await microsoftTeams.app.getContext();
+        this.setState({
+            teamsTeamId: context.team?.internalId,
+            teamsChannelId: context.channel?.id,
         });
     }
 
@@ -164,7 +164,7 @@ class Overflow extends React.Component<OverflowProps, OverflowState> {
             });
         };
 
-        microsoftTeams.tasks.startTask(taskInfo, submitHandler);
+        openDialog(taskInfo, submitHandler);
     }
 
     private duplicateDraftMessage = async (id: number) => {

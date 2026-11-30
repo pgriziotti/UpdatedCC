@@ -16,14 +16,14 @@ const SignInPage: React.FunctionComponent<RouteComponentProps> = props => {
     function onSignIn() {
         microsoftTeams.authentication.authenticate({
             url: window.location.origin + "/signin-simple-start",
-            successCallback: () => {
-                console.log("Login succeeded!");
-                window.location.href = "/messages";
-            },
-            failureCallback: (reason) => {
-                console.log("Login failed: " + reason);
-                window.location.href = `/errorpage?locale=${i18n.language}`;
-            }
+            width: 600,
+            height: 535,
+        }).then(() => {
+            console.log("Login succeeded!");
+            window.location.href = "/messages";
+        }).catch((reason) => {
+            console.log("Login failed: " + reason);
+            window.location.href = `/errorpage?locale=${i18n.language}`;
         });
     }
 

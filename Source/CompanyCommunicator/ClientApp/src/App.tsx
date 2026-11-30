@@ -35,17 +35,16 @@ class App extends React.Component<{}, IAppState> {
         }
     }
 
-    public componentDidMount() {
-        microsoftTeams.initialize();
-        microsoftTeams.getContext((context) => {
-            let theme = context.theme || "";
-            this.updateTheme(theme);
-            this.setState({
-                theme: theme
-            });
+    public async componentDidMount() {
+        await microsoftTeams.app.initialize();
+        const context = await microsoftTeams.app.getContext();
+        let theme = context.app.theme || "";
+        this.updateTheme(theme);
+        this.setState({
+            theme: theme
         });
 
-        microsoftTeams.registerOnThemeChangeHandler((theme) => {
+        microsoftTeams.app.registerOnThemeChangeHandler((theme) => {
             this.updateTheme(theme);
             this.setState({
                 theme: theme,

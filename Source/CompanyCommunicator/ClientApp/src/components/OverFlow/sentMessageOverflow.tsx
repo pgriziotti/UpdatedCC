@@ -7,6 +7,7 @@ import { withTranslation, WithTranslation } from "react-i18next";
 import { Menu, MoreIcon } from '@fluentui/react-northstar';
 import { getBaseUrl } from '../../configVariables';
 import * as microsoftTeams from "@microsoft/teams-js";
+import { openDialog } from '../../apis/teamsDialogHelper';
 import { duplicateDraftNotification, cancelSentNotification } from '../../apis/messageListApi';
 import { selectMessage, getMessagesList, getDraftMessagesList } from '../../actions';
 import { TFunction } from "i18next";
@@ -44,8 +45,8 @@ class Overflow extends React.Component<OverflowProps, OverflowState> {
         };
     }
 
-    public componentDidMount() {
-        microsoftTeams.initialize();
+    public async componentDidMount() {
+        await microsoftTeams.app.initialize();
     }
 
     public render(): JSX.Element {
@@ -126,7 +127,7 @@ class Overflow extends React.Component<OverflowProps, OverflowState> {
         };
         let submitHandler = (err: any, result: any) => {
         };
-        microsoftTeams.tasks.startTask(taskInfo, submitHandler);
+        openDialog(taskInfo, submitHandler);
     }
 
     private duplicateDraftMessage = async (id: number) => {

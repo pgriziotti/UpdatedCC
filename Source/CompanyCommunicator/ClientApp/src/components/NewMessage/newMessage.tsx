@@ -8,6 +8,7 @@ import * as AdaptiveCards from "adaptivecards";
 import { Button, Loader, Dropdown, Label, Text, Flex, Input, TextArea, RadioGroup, Checkbox, Datepicker } from '@fluentui/react-northstar'
 import { TrashCanIcon, AddIcon, FilesUploadIcon } from '@fluentui/react-icons-northstar'
 import * as microsoftTeams from "@microsoft/teams-js";
+import { submitDialog } from '../../apis/teamsDialogHelper';
 import Resizer from 'react-image-file-resizer';
 import Papa from "papaparse";
 import './newMessage.scss';
@@ -210,7 +211,7 @@ class NewMessage extends React.Component<INewMessageProps, formState> {
     }
 
     public async componentDidMount() {
-        microsoftTeams.initialize();
+        await microsoftTeams.app.initialize();
 
         //- Handle the Esc key
         document.addEventListener("keydown", this.escFunction, false);
@@ -229,75 +230,74 @@ class NewMessage extends React.Component<INewMessageProps, formState> {
         }
 
         // get teams context variables and store in the state
-        microsoftTeams.getContext(context => {
-            this.setState({
-                channelId: context.channelId,
-                channelName: context.channelName,
-                teamName: context.teamName,
-                userPrincipalName: context.userPrincipalName
-            });
-
-            //get the channel configuration from the database
-            this.GetChannelInfo(context.channelId).then(() => {
-                setCardTargetImage(this.card, this.state.channelImage);
-                setCardTargetTitle(this.card, this.state.channelTitle);
-
-            });
+        const context = await microsoftTeams.app.getContext();
+        this.setState({
+            channelId: context.channel?.id,
+            channelName: context.channel?.displayName,
+            teamName: context.team?.displayName,
+            userPrincipalName: context.user?.userPrincipalName
         });
 
-        this.getAppSettings().then(() => {
-            this.radioControl();
-            setCardTarget(this.card, this.targetingEnabled);
-            this.getTeamList().then(() => {
-                if ('id' in params) {
-                    let id = params['id'];
-                    this.getItem(id).then(() => {
-                        const selectedTeams = this.makeDropdownItemList(this.state.selectedTeams, this.state.teams);
-                        const selectedRosters = this.makeDropdownItemList(this.state.selectedRosters, this.state.teams);
-                        this.setState({
-                            exists: true,
-                            messageId: id,
-                            selectedTeams: selectedTeams,
-                            selectedRosters: selectedRosters,
-                            csvusers: this.state.csvusers,
-                            csvfile: this.state.csvfile,
-                            selectedSchedule: this.state.selectedSchedule,
-                            selectedImportant: this.state.selectedImportant,
-                            scheduledDate: this.state.scheduledDate,
-                            DMY: this.getDateObject(this.state.scheduledDate),
-                            DMYHour: this.getDateHour(this.state.scheduledDate),
-                            DMYMins: this.getDateMins(this.state.scheduledDate),
-                            values: this.state.values,
-                            channelId: this.state.channelId
-                        })
-                    });
-                    this.getGroupData(id).then(() => {
-                        const selectedGroups = this.makeDropdownItems(this.state.groups);
-                        this.setState({
-                            selectedGroups: selectedGroups
-                        })
-                    });
-                } else {
+        //get the channel configuration from the database
+        this.GetChannelInfo(context.channel?.id || "").then(() => {
+            setCardTargetImage(this.card, this.state.channelImage);
+            setCardTargetTitle(this.card, this.state.channelTitle);
+        });
+
+        try {
+            await this.getAppSettings();
+        } catch (error) {
+            console.error("Error retrieving app settings: ", error);
+        }
+
+        this.radioControl();
+        setCardTarget(this.card, this.targetingEnabled);
+        this.getTeamList().then(() => {
+            if ('id' in params) {
+                let id = (params as any)['id'];
+                this.getItem(id).then(() => {
+                    const selectedTeams = this.makeDropdownItemList(this.state.selectedTeams, this.state.teams);
+                    const selectedRosters = this.makeDropdownItemList(this.state.selectedRosters, this.state.teams);
                     this.setState({
-                        exists: false,
-                        loader: false
-                    }, () => {
-                        let adaptiveCard = new AdaptiveCards.AdaptiveCard();
-                        adaptiveCard.parse(this.state.card);
-                        let renderedCard = adaptiveCard.render();
-                        document.getElementsByClassName('adaptiveCardContainer')[0].appendChild(renderedCard);
-                        if (this.state.btnLink) {
-                            let link = this.state.btnLink;
-                            adaptiveCard.onExecuteAction = function (action) { window.open(link, '_blank'); };
-                        }
-                        microsoftTeams.getContext(context => {
-                            this.setState({
-                                channelId: context.channelId,
-                            });
-                        });
+                        exists: true,
+                        messageId: id,
+                        selectedTeams: selectedTeams,
+                        selectedRosters: selectedRosters,
+                        csvusers: this.state.csvusers,
+                        csvfile: this.state.csvfile,
+                        selectedSchedule: this.state.selectedSchedule,
+                        selectedImportant: this.state.selectedImportant,
+                        scheduledDate: this.state.scheduledDate,
+                        DMY: this.getDateObject(this.state.scheduledDate),
+                        DMYHour: this.getDateHour(this.state.scheduledDate),
+                        DMYMins: this.getDateMins(this.state.scheduledDate),
+                        values: this.state.values,
+                        channelId: this.state.channelId
                     })
-                }
-            });
+                });
+                this.getGroupData(id).then(() => {
+                    const selectedGroups = this.makeDropdownItems(this.state.groups);
+                    this.setState({
+                        selectedGroups: selectedGroups
+                    })
+                });
+            } else {
+                this.setState({
+                    exists: false,
+                    loader: false
+                }, () => {
+                    let adaptiveCard = new AdaptiveCards.AdaptiveCard();
+                    adaptiveCard.parse(this.state.card);
+                    let renderedCard = adaptiveCard.render();
+                    document.getElementsByClassName('adaptiveCardContainer')[0].appendChild(renderedCard);
+                    if (this.state.btnLink) {
+                        let link = this.state.btnLink;
+                        adaptiveCard.onExecuteAction = function (action) { window.open(link, '_blank'); };
+                    }
+                })
+            }
+        }).catch(() => {
+            this.setState({ loader: false });
         });
     }
 
@@ -1425,11 +1425,11 @@ class NewMessage extends React.Component<INewMessageProps, formState> {
 
         if (this.state.exists) {
             this.editDraftMessage(draftMessage).then(() => {
-                microsoftTeams.tasks.submitTask();
+                submitDialog();
             });
         } else {
             this.postDraftMessage(draftMessage).then(() => {
-                microsoftTeams.tasks.submitTask();
+                submitDialog();
             });
         }
     }
@@ -1452,7 +1452,7 @@ class NewMessage extends React.Component<INewMessageProps, formState> {
 
     public escFunction(event: any) {
         if (event.keyCode === 27 || (event.key === "Escape")) {
-            microsoftTeams.tasks.submitTask();
+            submitDialog();
         }
     }
 

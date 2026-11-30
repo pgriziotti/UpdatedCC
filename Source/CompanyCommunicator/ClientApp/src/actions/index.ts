@@ -37,12 +37,9 @@ async function getTargetingEnabled() {
 }
 
 //function to return the Teams Channel ID
-function getTeamsChannelId(): any {
-    return new Promise((resolve) => {
-        microsoftTeams.getContext(context => {
-            resolve(context.channelId);
-        });
-    });
+async function getTeamsChannelId(): Promise<string | undefined> {
+    const context = await microsoftTeams.app.getContext();
+    return context.channel?.id;
 }
 
 //select a message

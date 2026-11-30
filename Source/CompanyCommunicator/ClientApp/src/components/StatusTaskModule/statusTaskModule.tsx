@@ -10,6 +10,7 @@ import * as AdaptiveCards from "adaptivecards";
 import { TooltipHost } from 'office-ui-fabric-react';
 import { Loader, List, Image, Button, DownloadIcon, AcceptIcon, Flex } from '@fluentui/react-northstar';
 import * as microsoftTeams from "@microsoft/teams-js";
+import { submitDialog } from '../../apis/teamsDialogHelper';
 import {
     getInitAdaptiveCard, setCardTitle, setCardImageLink, setCardSummary,
     setCardAuthor, setCardBtns
@@ -94,17 +95,16 @@ class StatusTaskModule extends React.Component<StatusTaskModuleProps, IStatusSta
         };
     }
 
-    public componentDidMount() {
+    public async componentDidMount() {
         let params = this.props.match.params;
-        microsoftTeams.initialize();
-        microsoftTeams.getContext((context) => {
-            this.setState({
-                teamId: context.teamId,
-            });
+        await microsoftTeams.app.initialize();
+        const context = await microsoftTeams.app.getContext();
+        this.setState({
+            teamId: context.team?.internalId,
         });
 
         if ('id' in params) {
-            let id = params['id'];
+            let id = (params as any)['id'];
             this.getItem(id).then(() => {
                 this.setState({
                     loader: false
@@ -311,7 +311,7 @@ class StatusTaskModule extends React.Component<StatusTaskModuleProps, IStatusSta
     }
 
     private onClose = () => {
-        microsoftTeams.tasks.submitTask();
+        submitDialog();
     }
 
     private onExport = async () => {

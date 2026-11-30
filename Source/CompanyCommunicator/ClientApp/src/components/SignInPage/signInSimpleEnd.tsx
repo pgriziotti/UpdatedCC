@@ -18,19 +18,23 @@ const SignInSimpleEnd: React.FunctionComponent = () => {
     }
 
     useEffect(() => {
-        microsoftTeams.initialize();
+        const run = async () => {
+            await microsoftTeams.app.initialize();
 
-        const hashParams: any = getHashParameters();
-        if (hashParams["error"]) {
-            // Authentication/authorization failed
-            microsoftTeams.authentication.notifyFailure(hashParams["error"]);
-        } else if (hashParams["id_token"]) {
-            // Success
-            microsoftTeams.authentication.notifySuccess();
-        } else {
-            // Unexpected condition: hash does not contain error or access_token parameter
-            microsoftTeams.authentication.notifyFailure("UnexpectedFailure");
-        }
+            const hashParams: any = getHashParameters();
+            if (hashParams["error"]) {
+                // Authentication/authorization failed
+                microsoftTeams.authentication.notifyFailure(hashParams["error"]);
+            } else if (hashParams["id_token"]) {
+                // Success
+                microsoftTeams.authentication.notifySuccess();
+            } else {
+                // Unexpected condition: hash does not contain error or access_token parameter
+                microsoftTeams.authentication.notifyFailure("UnexpectedFailure");
+            }
+        };
+
+        run();
     });
 
     return (

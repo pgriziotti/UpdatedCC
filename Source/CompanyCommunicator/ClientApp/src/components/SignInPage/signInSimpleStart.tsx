@@ -7,16 +7,18 @@ import { getAuthenticationConsentMetadata } from '../../apis/messageListApi';
 
 const SignInSimpleStart: React.FunctionComponent = () => {
     useEffect(() => {
-        microsoftTeams.initialize();
+        const run = async () => {
+            await microsoftTeams.app.initialize();
 
-        microsoftTeams.getContext(context => {
+            const context = await microsoftTeams.app.getContext();
             const windowLocationOriginDomain = window.location.origin.replace("https://", "");
-            const login_hint = context.upn ? context.upn : "";
+            const login_hint = context.user?.loginHint ? context.user.loginHint : "";
 
-            getAuthenticationConsentMetadata(windowLocationOriginDomain, login_hint).then(result => {
-                window.location.assign(result.data);
-            });
-        });
+            const result = await getAuthenticationConsentMetadata(windowLocationOriginDomain, login_hint);
+            window.location.assign(result.data);
+        };
+
+        run();
     });
 
     return (

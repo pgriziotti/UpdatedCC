@@ -7,6 +7,7 @@ import { withTranslation, WithTranslation } from "react-i18next";
 import { initializeIcons } from 'office-ui-fabric-react/lib/Icons';
 import { Loader, List, Flex, Text } from '@fluentui/react-northstar';
 import * as microsoftTeams from "@microsoft/teams-js";
+import { openDialog } from '../../apis/teamsDialogHelper';
 import './draftMessages.scss';
 import { selectMessage, getDraftMessagesList, getScheduledMessagesList, getMessagesList } from '../../actions';
 import { getBaseUrl } from '../../configVariables';
@@ -73,13 +74,12 @@ class DraftMessages extends React.Component<IMessageProps, IMessageState> {
         };
     }
 
-    public componentDidMount() {
-        microsoftTeams.initialize();
-        microsoftTeams.getContext((context) => {
-            this.setState({
-                teamsTeamId: context.teamId,
-                teamsChannelId: context.channelId,
-            });
+    public async componentDidMount() {
+        await microsoftTeams.app.initialize();
+        const context = await microsoftTeams.app.getContext();
+        this.setState({
+            teamsTeamId: context.team?.internalId,
+            teamsChannelId: context.channel?.id,
         });
         this.props.getDraftMessagesList();
         // tslint:disable-next-line no-string-based-set-interval
@@ -181,7 +181,7 @@ class DraftMessages extends React.Component<IMessageProps, IMessageState> {
                 });
             };
 
-            microsoftTeams.tasks.startTask(taskInfo, submitHandler);
+            openDialog(taskInfo, submitHandler);
         }
     }
 }

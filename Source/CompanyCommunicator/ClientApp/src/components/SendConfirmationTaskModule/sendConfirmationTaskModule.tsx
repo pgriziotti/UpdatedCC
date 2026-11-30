@@ -7,6 +7,7 @@ import { withTranslation, WithTranslation } from "react-i18next";
 import * as AdaptiveCards from "adaptivecards";
 import { Loader, Button, Text, List, Image, Flex } from '@fluentui/react-northstar';
 import * as microsoftTeams from "@microsoft/teams-js";
+import { submitDialog } from '../../apis/teamsDialogHelper';
 
 import './sendConfirmationTaskModule.scss';
 import { getDraftNotification, getConsentSummaries, sendDraftNotification, getAppSettings } from '../../apis/messageListApi';
@@ -93,15 +94,15 @@ class SendConfirmationTaskModule extends React.Component<SendConfirmationTaskMod
         };
     }
 
-    public componentDidMount() {
-        microsoftTeams.initialize();
+    public async componentDidMount() {
+        await microsoftTeams.app.initialize();
 
         let params = this.props.match.params;
 
         this.getAppSettings().then(() => {
             setCardTarget(this.card, this.targetingEnabled);
             if ('id' in params) {
-                let id = params['id'];
+                let id = (params as any)['id'];
                 this.getItem(id).then(() => {
                     getConsentSummaries(id).then((response) => {
                         this.setState({
@@ -148,6 +149,8 @@ class SendConfirmationTaskModule extends React.Component<SendConfirmationTaskMod
                     });
                 });
             }
+        }).catch(() => {
+            this.setState({ loader: false });
         });
     }
 
@@ -209,7 +212,7 @@ class SendConfirmationTaskModule extends React.Component<SendConfirmationTaskMod
         let spanner = document.getElementsByClassName("sendingLoader");
         spanner[0].classList.remove("hiddenLoader");
         sendDraftNotification(this.state.message).then(() => {
-            microsoftTeams.tasks.submitTask();
+            submitDialog();
         });
     }
 

@@ -7,6 +7,7 @@ import { withTranslation, WithTranslation } from "react-i18next";
 import { TooltipHost } from 'office-ui-fabric-react';
 import { Loader, List, Flex, Text, AcceptIcon, CloseIcon, ExclamationCircleIcon, ExclamationTriangleIcon } from '@fluentui/react-northstar';
 import * as microsoftTeams from "@microsoft/teams-js";
+import { openDialog, submitDialog } from '../../apis/teamsDialogHelper';
 
 import { selectMessage, getMessagesList, getDraftMessagesList } from '../../actions';
 import { getBaseUrl } from '../../configVariables';
@@ -61,8 +62,8 @@ class Messages extends React.Component<IMessageProps, IMessageState> {
         this.escFunction = this.escFunction.bind(this);
     }
 
-    public componentDidMount() {
-        microsoftTeams.initialize();
+    public async componentDidMount() {
+        await microsoftTeams.app.initialize();
         this.props.getMessagesList();
         document.addEventListener("keydown", this.escFunction, false);
         this.interval = setInterval(() => {
@@ -247,7 +248,7 @@ class Messages extends React.Component<IMessageProps, IMessageState> {
 
     private escFunction = (event: any) => {
         if (event.keyCode === 27 || (event.key === "Escape")) {
-            microsoftTeams.tasks.submitTask();
+            submitDialog();
         }
     }
 
@@ -266,7 +267,7 @@ class Messages extends React.Component<IMessageProps, IMessageState> {
                 this.isOpenTaskModuleAllowed = true;
             };
 
-            microsoftTeams.tasks.startTask(taskInfo, submitHandler);
+            openDialog(taskInfo, submitHandler);
         }
     }
 }
