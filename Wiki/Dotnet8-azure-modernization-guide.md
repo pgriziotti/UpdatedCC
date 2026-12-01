@@ -175,7 +175,7 @@ actually being **blocked at the network layer before RBAC is even evaluated**.
 ### Root cause
 
 Some tenants have an **Azure Policy assigned at the management group level** (in this
-project's tenant, an assignment named `MCAPSGovDeployPolicies`, with policies like
+project's tenant, a governance policy assignment, with policies like
 `StorageAccount_PublicNetwork_Modify` and `KeyVault_PublicNetwork_Modify`) that has a
 **"modify" effect**: it silently forces `publicNetworkAccess` to `Disabled` on **every**
 storage account and Key Vault created in the tenant, **regardless of what the Bicep/ARM

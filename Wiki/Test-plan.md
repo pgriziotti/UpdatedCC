@@ -30,8 +30,9 @@ environment-specific governance-policy exemptions (see migration guide §5).
       your own Azure AD object ID, a semicolon-delimited list of author UPNs, company
       name/website/privacy/terms URLs.
 - [ ] Decide in advance: will this tenant have the same governance policies encountered in
-      this migration (`MCAPSGovDeployPolicies` forcing `publicNetworkAccess: Disabled` on
-      storage/Key Vault, and `disableLocalAuth: true` on Service Bus)? If testing against a
+      this migration (a management-group-level policy assignment forcing
+      `publicNetworkAccess: Disabled` on storage/Key Vault, and `disableLocalAuth: true` on
+      Service Bus)? If testing against a
       **different**, less-restricted tenant, items in section 0.4 may be unnecessary — note
       which governance behavior was actually observed.
 
