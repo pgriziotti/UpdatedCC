@@ -105,6 +105,8 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func
                                 configuration.GetValue<string>("UserAppCertName", string.Empty);
                             botOptions.GraphAppCertName =
                                 configuration.GetValue<string>("GraphAppCertName", string.Empty);
+                            botOptions.TenantId =
+                                configuration.GetValue<string>("TenantId");
                         });
                     services.AddOptions<DataQueueMessageOptions>()
                         .Configure<IConfiguration>((dataQueueMessageOptions, configuration) =>

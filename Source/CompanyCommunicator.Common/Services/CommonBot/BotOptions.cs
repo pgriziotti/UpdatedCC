@@ -21,6 +21,15 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Common.Services.CommonBot
         public string UserAppPassword { get; set; }
 
         /// <summary>
+        /// Gets or sets the Azure AD tenant ID that the User and Author bot app registrations belong to.
+        /// Required because the Azure Bot resources for this app are configured as SingleTenant
+        /// (msaAppType=SingleTenant), so MicrosoftAppCredentials must be given an explicit
+        /// channelAuthTenant matching msaAppTenantId - without it, token acquisition resolves to the
+        /// wrong (multi-tenant) authority and fails with AADSTS700016.
+        /// </summary>
+        public string TenantId { get; set; }
+
+        /// <summary>
         /// Gets or sets the Author app ID for the author bot.
         /// </summary>
         public string AuthorAppId { get; set; }

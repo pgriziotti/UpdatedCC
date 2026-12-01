@@ -77,6 +77,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Data.Func
                            botOptions.GraphAppId = configuration.GetValue<string>("GraphAppId");
                            botOptions.GraphAppCertName = configuration.GetValue<string>("GraphAppCertName", string.Empty);
                            botOptions.UseCertificate = configuration.GetValue<bool>("UseCertificate", false);
+                           botOptions.TenantId = configuration.GetValue<string>("TenantId");
                        });
                     services.AddOptions<CleanUpFileOptions>()
                        .Configure<IConfiguration>((cleanUpFileOptions, configuration) =>

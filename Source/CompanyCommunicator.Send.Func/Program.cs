@@ -64,6 +64,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Send.Func
                             botOptions.GraphAppId = configuration.GetValue<string>("GraphAppId");
                             botOptions.GraphAppCertName = configuration.GetValue<string>("GraphAppCertName", string.Empty);
                             botOptions.UseCertificate = configuration.GetValue<bool>("UseCertificate", false);
+                            botOptions.TenantId = configuration.GetValue<string>("TenantId");
                         });
                     services.AddOptions<RepositoryOptions>()
                         .Configure<IConfiguration>((repositoryOptions, configuration) =>

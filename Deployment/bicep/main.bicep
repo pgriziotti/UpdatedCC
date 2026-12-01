@@ -555,6 +555,7 @@ resource botAppSettings 'Microsoft.Web/sites/config@2023-12-01' = {
     'i18n:SupportedCultures': i18nSupportedCultures
     ProactivelyInstallUserApp: string(proactivelyInstallUserApp)
     UserAppExternalId: userAppExternalId
+    TenantId: tenantId
     'AzureAd:TenantId': tenantId
     'AzureAd:ClientId': graphAppId
     'AzureAd:ClientSecret': '@Microsoft.KeyVault(SecretUri=${graphAppSecret_kv.properties.secretUriWithVersion})'
@@ -737,6 +738,7 @@ resource sendFunctionAppSettings 'Microsoft.Web/sites/config@2023-12-01' = {
     'i18n:DefaultCulture': i18nDefaultCulture
     'i18n:SupportedCultures': i18nSupportedCultures
     ProactivelyInstallUserApp: string(proactivelyInstallUserApp)
+    TenantId: tenantId
     UserAppId: userClientId
     UserAppPassword: '@Microsoft.KeyVault(SecretUri=${userAppSecret_kv.properties.secretUriWithVersion})'
     StorageAccountConnectionString: ''
@@ -808,6 +810,7 @@ resource dataFunctionAppSettings 'Microsoft.Web/sites/config@2023-12-01' = {
     'i18n:DefaultCulture': i18nDefaultCulture
     'i18n:SupportedCultures': i18nSupportedCultures
     ProactivelyInstallUserApp: string(proactivelyInstallUserApp)
+    TenantId: tenantId
     UserAppId: userClientId
     UserAppPassword: '@Microsoft.KeyVault(SecretUri=${userAppSecret_kv.properties.secretUriWithVersion})'
     AuthorAppId: authorClientId
