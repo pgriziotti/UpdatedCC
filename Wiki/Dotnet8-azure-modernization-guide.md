@@ -297,3 +297,66 @@ fixes above and to stop depending on the retired **AzureAD PowerShell module**:
 
 This script still cannot (and should not try to) detect or remediate the tenant governance
 policy issue in section 5 — that remains a manual, per-environment step documented above.
+
+## 8. Kudu deployment failures: dotnet workload check timeout and Always On drift
+
+Two distinct, unrelated issues surfaced the morning after this migration session, both
+manifesting as the same Kudu error message: **"Thread was being aborted."** (twice), with the
+custom deployment (`deploy.app.cmd`/`deploy.function.cmd`) ending in a generic "Deployment
+Failed." If you see this exact message, check both of the following before assuming it is a
+new code regression.
+
+### 8.1 `dotnet restore`/`dotnet publish` hanging on the workload-update check
+
+**Symptom:** the deployment log shows the normal `dotnet` first-run banner, then:
+
+```
+An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+Thread was being aborted.
+Thread was being aborted.
+```
+
+immediately after — before any real NuGet restore or build output appears.
+
+**Root cause:** `dotnet restore`/`dotnet publish` silently reach out to NuGet to check
+whether installed workload manifests are up to date. On Kudu's deployment container this
+network call can hang or be slow enough to be killed mid-flight.
+
+**Fix:** set `DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true` (plus `DOTNET_NOLOGO`,
+`DOTNET_CLI_TELEMETRY_OPTOUT`, `DOTNET_SKIP_FIRST_TIME_EXPERIENCE` for good measure) in both
+`deploy.app.cmd` and `deploy.function.cmd`, before any `dotnet restore`/`dotnet publish` call.
+Already applied in this repository.
+
+### 8.2 Long builds (the Web App's CRA/webpack React build especially) get killed mid-build if "Always On" is off
+
+**Symptom:** after fixing 8.1, the deployment log progresses much further (NuGet restore
+succeeds, `npm install` succeeds, `react-scripts build` starts) but then goes quiet for many
+minutes and is eventually killed with the same `Thread was being aborted.` message, roughly
+15–20 minutes into the deployment.
+
+**Root cause:** this is **not** a Kudu command-idle-timeout issue (`SCM_COMMAND_IDLE_TIMEOUT`
+does not fix it) — it is IIS recycling the App Service's worker process because **"Always
+On" is disabled**, which happens automatically after a period of inactivity on an app that
+hasn't received a real HTTP request recently. A long-running Kudu deployment on an
+Always-On-disabled app can get its underlying process recycled mid-build.
+
+`main.bicep`/`azuredeploy.json` already set `alwaysOn: !isSharedPlan` correctly (`true` for
+every App Service Plan tier except `Free`/`Shared`) — **this was not a template bug**. The
+actual cause in this environment was **configuration drift**: the live App Service Plan had
+been changed to the `Basic (B1)` SKU (likely manually, from the portal, to reduce cost during
+testing) without going back through a template redeployment, and at some point `alwaysOn` had
+been left/set to `false` directly on the Web App and all 3 Function Apps, independently of
+what the template specifies.
+
+**Fix:** re-enable Always On directly on all 4 apps:
+
+```powershell
+az webapp config set --name <app-name> --resource-group <rg> --always-on true
+```
+
+**Takeaway:** whenever live App Service settings (SKU, Always On, etc.) are changed manually
+outside of a template redeployment — including just to save cost during testing — re-check
+that dependent settings like `alwaysOn` stay consistent with what the app actually needs.
+A `Basic` or higher SKU supports Always On and should have it enabled for apps that run
+non-trivial Kudu deployments (like this one's React build step), regardless of how the SKU
+was provisioned.
