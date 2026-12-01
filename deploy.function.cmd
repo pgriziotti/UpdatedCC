@@ -55,6 +55,17 @@ IF NOT DEFINED KUDU_SYNC_CMD (
 :: ----------
 echo Handling function App deployment with dotnet CLI (SDK-style, net8.0, isolated worker model).
 
+:: Prevent "dotnet restore"/"dotnet publish" from reaching out to NuGet to check for workload
+:: manifest updates and from running first-time telemetry/welcome setup. On Kudu's deployment
+:: container this network call can hang or be slow enough to exceed Kudu's deployment timeout,
+:: which aborts the deployment thread ("Thread was being aborted") right after the
+:: "An issue was encountered verifying workloads" message, before any real restore/build work
+:: happens.
+SET DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true
+SET DOTNET_NOLOGO=true
+SET DOTNET_CLI_TELEMETRY_OPTOUT=true
+SET DOTNET_SKIP_FIRST_TIME_EXPERIENCE=true
+
 :: 1. Restore nuget packages
 :: NOTE: this used to run "nuget.exe restore ... -MSBuildPath ..." + MSBuild.exe, which only
 :: works for legacy (non-SDK-style, packages.config) .NET Framework projects. All projects in

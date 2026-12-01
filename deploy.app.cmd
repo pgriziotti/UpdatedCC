@@ -81,6 +81,17 @@ echo Handling ASP.NET Core Web Application deployment.
 SET NODE_OPTIONS=--openssl-legacy-provider
 SET CI=false
 
+:: Prevent "dotnet restore"/"dotnet publish" from reaching out to NuGet to check for workload
+:: manifest updates and from running first-time telemetry/welcome setup. On Kudu's deployment
+:: container this network call can hang or be slow enough to exceed Kudu's deployment timeout,
+:: which aborts the deployment thread ("Thread was being aborted") right after the
+:: "An issue was encountered verifying workloads" message, before any real restore/build work
+:: happens.
+SET DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true
+SET DOTNET_NOLOGO=true
+SET DOTNET_CLI_TELEMETRY_OPTOUT=true
+SET DOTNET_SKIP_FIRST_TIME_EXPERIENCE=true
+
 :: 1. Restore nuget packages
 echo Restoring NuGet packages
 call :ExecuteCmd dotnet restore "%DEPLOYMENT_SOURCE%\Source\Microsoft.Teams.Apps.CompanyCommunicator.sln"
