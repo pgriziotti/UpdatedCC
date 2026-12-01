@@ -29,9 +29,9 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.PreparingToSend
         /// <returns><see cref="Task"/> representing the asynchronous operation.</returns>
         [Function(FunctionNames.SyncRecipientsOrchestrator)]
         public static async Task<RecipientsInfo> RunOrchestrator(
-            [OrchestrationTrigger] TaskOrchestrationContext context,
-            ILogger log)
+            [OrchestrationTrigger] TaskOrchestrationContext context)
         {
+            var log = context.CreateReplaySafeLogger(nameof(SyncRecipientsOrchestrator));
             var notification = context.GetInput<NotificationDataEntity>();
 
             // Update notification status.

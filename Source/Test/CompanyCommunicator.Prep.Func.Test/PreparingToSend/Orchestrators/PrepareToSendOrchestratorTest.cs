@@ -25,6 +25,16 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         private readonly Mock<ILogger> mockLogger = new Mock<ILogger>();
 
         /// <summary>
+        /// Initializes a new instance of the <see cref="PrepareToSendOrchestratorTest"/> class.
+        /// </summary>
+        public PrepareToSendOrchestratorTest()
+        {
+            this.mockContext
+                .Setup(x => x.CreateReplaySafeLogger(It.IsAny<string>()))
+                .Returns(this.mockLogger.Object);
+        }
+
+        /// <summary>
         /// Prepare to send orchestrator success Test.
         /// </summary>
         /// <returns>A task that represents the work queued to execute.</returns>
@@ -61,7 +71,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .ReturnsAsync(recipientsInfo);
 
             // Act
-            Func<Task> task = async () => await PrepareToSendOrchestrator.RunOrchestrator(this.mockContext.Object, this.mockLogger.Object);
+            Func<Task> task = async () => await PrepareToSendOrchestrator.RunOrchestrator(this.mockContext.Object);
 
             // Assert
             await task.Should().NotThrowAsync<Exception>();
@@ -111,7 +121,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .ReturnsAsync(recipientsInfo);
 
             // Act
-            Func<Task> task = async () => await PrepareToSendOrchestrator.RunOrchestrator(this.mockContext.Object, this.mockLogger.Object);
+            Func<Task> task = async () => await PrepareToSendOrchestrator.RunOrchestrator(this.mockContext.Object);
 
             // Assert
             await task.Should().NotThrowAsync<Exception>();
@@ -156,7 +166,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .ReturnsAsync(recipientsInfo);
 
             // Act
-            Func<Task> task = async () => await PrepareToSendOrchestrator.RunOrchestrator(this.mockContext.Object, this.mockLogger.Object);
+            Func<Task> task = async () => await PrepareToSendOrchestrator.RunOrchestrator(this.mockContext.Object);
 
             // Assert
             await task.Should().NotThrowAsync<Exception>();
@@ -201,7 +211,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Throws(new Exception());
 
             // Act
-            Func<Task> task = async () => await PrepareToSendOrchestrator.RunOrchestrator(this.mockContext.Object, this.mockLogger.Object);
+            Func<Task> task = async () => await PrepareToSendOrchestrator.RunOrchestrator(this.mockContext.Object);
 
             // Assert
             await task.Should().NotThrowAsync<Exception>();
@@ -246,7 +256,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .ReturnsAsync(recipientsInfo);
 
             // Act
-            Func<Task> task = async () => await PrepareToSendOrchestrator.RunOrchestrator(this.mockContext.Object, this.mockLogger.Object);
+            Func<Task> task = async () => await PrepareToSendOrchestrator.RunOrchestrator(this.mockContext.Object);
 
             // Assert
             await task.Should().NotThrowAsync<Exception>();
@@ -295,7 +305,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .ReturnsAsync(recipientsInfo);
 
             // Act
-            Func<Task> task = async () => await PrepareToSendOrchestrator.RunOrchestrator(this.mockContext.Object, this.mockLogger.Object);
+            Func<Task> task = async () => await PrepareToSendOrchestrator.RunOrchestrator(this.mockContext.Object);
 
             // Assert
             await task.Should().NotThrowAsync<Exception>();

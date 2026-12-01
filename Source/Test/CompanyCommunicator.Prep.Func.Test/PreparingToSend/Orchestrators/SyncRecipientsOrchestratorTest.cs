@@ -27,6 +27,16 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         private readonly Mock<ILogger> mockLogger = new Mock<ILogger>();
 
         /// <summary>
+        /// Initializes a new instance of the <see cref="SyncRecipientsOrchestratorTest"/> class.
+        /// </summary>
+        public SyncRecipientsOrchestratorTest()
+        {
+            this.mockContext
+                .Setup(x => x.CreateReplaySafeLogger(It.IsAny<string>()))
+                .Returns(this.mockLogger.Object);
+        }
+
+        /// <summary>
         /// Syncs all set of recipients to repository.
         /// </summary>
         /// <returns><see cref="Task"/> representing the asynchronous operation.</returns>
@@ -56,7 +66,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .ReturnsAsync(recipientsInfo);
 
             // Act
-            Func<Task> task = async () => await SyncRecipientsOrchestrator.RunOrchestrator(this.mockContext.Object, this.mockLogger.Object);
+            Func<Task> task = async () => await SyncRecipientsOrchestrator.RunOrchestrator(this.mockContext.Object);
 
             // Assert
             await task.Should().NotThrowAsync<ArgumentException>();
@@ -95,7 +105,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .ReturnsAsync(recipientsInfo);
 
             // Act
-            Func<Task> task = async () => await SyncRecipientsOrchestrator.RunOrchestrator(this.mockContext.Object, this.mockLogger.Object);
+            Func<Task> task = async () => await SyncRecipientsOrchestrator.RunOrchestrator(this.mockContext.Object);
 
             // Assert
             await task.Should().NotThrowAsync<ArgumentException>();
@@ -138,7 +148,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .ReturnsAsync(recipientsInfo);
 
             // Act
-            Func<Task> task = async () => await SyncRecipientsOrchestrator.RunOrchestrator(this.mockContext.Object, this.mockLogger.Object);
+            Func<Task> task = async () => await SyncRecipientsOrchestrator.RunOrchestrator(this.mockContext.Object);
 
             // Assert
             await task.Should().NotThrowAsync<ArgumentException>();
@@ -174,7 +184,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task = async () => await SyncRecipientsOrchestrator.RunOrchestrator(this.mockContext.Object, this.mockLogger.Object);
+            Func<Task> task = async () => await SyncRecipientsOrchestrator.RunOrchestrator(this.mockContext.Object);
 
             // Assert
             await task.Should().NotThrowAsync<ArgumentException>();
@@ -206,7 +216,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task = async () => await SyncRecipientsOrchestrator.RunOrchestrator(this.mockContext.Object, this.mockLogger.Object);
+            Func<Task> task = async () => await SyncRecipientsOrchestrator.RunOrchestrator(this.mockContext.Object);
 
             // Assert
             await task.Should().ThrowAsync<ArgumentException>($"Invalid audience select for notification id: {notificationDataEntity.Id}");

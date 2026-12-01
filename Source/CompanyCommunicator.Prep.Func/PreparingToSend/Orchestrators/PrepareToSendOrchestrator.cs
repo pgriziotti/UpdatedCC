@@ -37,9 +37,9 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.PreparingToSend
         /// <returns>A task that represents the work queued to execute.</returns>
         [Function(FunctionNames.PrepareToSendOrchestrator)]
         public static async Task RunOrchestrator(
-            [OrchestrationTrigger] TaskOrchestrationContext context,
-            ILogger log)
+            [OrchestrationTrigger] TaskOrchestrationContext context)
         {
+            var log = context.CreateReplaySafeLogger(nameof(PrepareToSendOrchestrator));
             var notificationDataEntity = context.GetInput<NotificationDataEntity>();
 
             if (!context.IsReplaying)

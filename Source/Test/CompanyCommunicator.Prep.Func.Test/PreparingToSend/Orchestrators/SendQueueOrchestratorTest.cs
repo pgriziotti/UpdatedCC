@@ -48,6 +48,10 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(batchPartitionKey);
 
             durableOrchestrationContextMock
+                .Setup(x => x.CreateReplaySafeLogger(It.IsAny<string>()))
+                .Returns(mockLogger.Object);
+
+            durableOrchestrationContextMock
                 .Setup(x => x.CallActivityAsync(It.IsAny<TaskName>(), It.IsAny<object>(), It.IsAny<TaskOptions>()))
                 .Returns(Task.CompletedTask);
 
@@ -58,7 +62,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             var totalBatchesCount = recipients.AsBatches(SendQueue.MaxNumberOfMessagesInBatchRequest).ToList().Count;
 
             // Act
-            Func<Task> task = async () => await SendQueueOrchestrator.RunOrchestrator(durableOrchestrationContextMock.Object, mockLogger.Object);
+            Func<Task> task = async () => await SendQueueOrchestrator.RunOrchestrator(durableOrchestrationContextMock.Object);
 
             // Assert
             await task.Should().NotThrowAsync<Exception>();

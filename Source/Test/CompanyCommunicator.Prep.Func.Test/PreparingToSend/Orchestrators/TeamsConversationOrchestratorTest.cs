@@ -27,6 +27,16 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         private readonly Mock<ILogger> mockLogger = new Mock<ILogger>();
 
         /// <summary>
+        /// Initializes a new instance of the <see cref="TeamsConversationOrchestratorTest"/> class.
+        /// </summary>
+        public TeamsConversationOrchestratorTest()
+        {
+            this.mockContext
+                .Setup(x => x.CreateReplaySafeLogger(It.IsAny<string>()))
+                .Returns(this.mockLogger.Object);
+        }
+
+        /// <summary>
         /// Gets all the pending recipients and creates conversation with each recipient.
         /// 1. Checks if teams conversation activity is called exactly as the count of recipients.
         /// 2. Checks if each recipients batch partition key is updated to notification id.
@@ -56,7 +66,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task = async () => await TeamsConversationOrchestrator.RunOrchestrator(this.mockContext.Object, this.mockLogger.Object);
+            Func<Task> task = async () => await TeamsConversationOrchestrator.RunOrchestrator(this.mockContext.Object);
 
             // Assert
             await task.Should().NotThrowAsync<Exception>();
@@ -87,7 +97,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task = async () => await TeamsConversationOrchestrator.RunOrchestrator(this.mockContext.Object, this.mockLogger.Object);
+            Func<Task> task = async () => await TeamsConversationOrchestrator.RunOrchestrator(this.mockContext.Object);
 
             // Assert
             await task.Should().NotThrowAsync<Exception>();

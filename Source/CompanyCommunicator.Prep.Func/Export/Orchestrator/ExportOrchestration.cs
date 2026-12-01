@@ -28,9 +28,9 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Export.Orchestrator
         /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
         [Function(FunctionNames.ExportOrchestration)]
         public static async Task RunOrchestrator(
-            [OrchestrationTrigger] TaskOrchestrationContext context,
-            ILogger log)
+            [OrchestrationTrigger] TaskOrchestrationContext context)
         {
+            var log = context.CreateReplaySafeLogger(nameof(ExportOrchestration));
             var exportRequiredData = context.GetInput<ExportDataRequirement>();
             var sentNotificationDataEntity = exportRequiredData.NotificationDataEntity;
             var exportDataEntity = exportRequiredData.ExportDataEntity;
