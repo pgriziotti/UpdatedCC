@@ -259,8 +259,15 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Common.Services.Blob
             {
                 var container = this.storageClientFactory.CreateBlobContainerClient(blobContainerName);
                 await container.CreateIfNotExistsAsync();
-                await container.SetAccessPolicyAsync(PublicAccessType.None);
 
+                // Note: SetAccessPolicyAsync(PublicAccessType.None) was intentionally removed.
+                // Containers are already private (no public access) by default when created without
+                // specifying a public access type, so the call was redundant. It is also incompatible
+                // with storage accounts that have "Allow Blob public access" disabled at the account
+                // level (allowBlobPublicAccess = false, the secure, recommended setting): the Storage
+                // service rejects *any* SetAccessPolicy call in that configuration - even one that only
+                // requests PublicAccessType.None - with a 403 AuthorizationPermissionMismatch instead of
+                // a clearer error, which otherwise breaks every blob upload performed via Managed Identity.
                 return container;
             }
             catch (RequestFailedException ex)
