@@ -128,6 +128,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Data.Func
                     services.AddSingleton<ISentNotificationDataRepository, SentNotificationDataRepository>();
                     services.AddSingleton<IUserDataRepository, UserDataRepository>();
                     services.AddSingleton<IExportDataRepository, ExportDataRepository>();
+                    services.AddTransient<TableRowKeyGenerator>();
 
                     // Add service bus message queues.
                     services.AddSingleton<IDataQueue, DataQueue>();

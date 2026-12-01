@@ -107,6 +107,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Send.Func
                     services.AddSingleton<IGlobalSendingNotificationDataRepository, GlobalSendingNotificationDataRepository>();
                     services.AddSingleton<ISentNotificationDataRepository, SentNotificationDataRepository>();
                     services.AddSingleton<INotificationDataRepository, NotificationDataRepository>();
+                    services.AddTransient<TableRowKeyGenerator>();
 
                     // Add service bus message queues.
                     services.AddSingleton<ISendQueue, SendQueue>();
