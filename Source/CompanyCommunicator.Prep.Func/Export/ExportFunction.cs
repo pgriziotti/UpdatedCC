@@ -32,6 +32,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func
         private readonly INotificationDataRepository notificationDataRepository;
         private readonly IExportDataRepository exportDataRepository;
         private readonly IStringLocalizer<Strings> localizer;
+        private readonly ILogger<ExportFunction> logger;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ExportFunction"/> class.
@@ -39,14 +40,19 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func
         /// <param name="notificationDataRepository">Notification data repository.</param>
         /// <param name="exportDataRepository">Export data repository.</param>
         /// <param name="localizer">Localization service.</param>
+        /// <param name="logger">Logger. Isolated worker functions do not reliably support binding
+        /// ILogger as a trigger method parameter for Service Bus-triggered Durable client functions,
+        /// so it is obtained via constructor injection instead (see SendFunction for the same pattern).</param>
         public ExportFunction(
             INotificationDataRepository notificationDataRepository,
             IExportDataRepository exportDataRepository,
-            IStringLocalizer<Strings> localizer)
+            IStringLocalizer<Strings> localizer,
+            ILogger<ExportFunction> logger)
         {
             this.notificationDataRepository = notificationDataRepository ?? throw new ArgumentNullException(nameof(notificationDataRepository));
             this.exportDataRepository = exportDataRepository ?? throw new ArgumentNullException(nameof(exportDataRepository));
             this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
+            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         /// <summary>
@@ -55,14 +61,12 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func
         /// </summary>
         /// <param name="myQueueItem">The Service Bus queue item.</param>
         /// <param name="starter">Durable orchestration client.</param>
-        /// <param name="log">Logger.</param>
         /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
         [Function("CompanyCommunicatorExportFunction")]
         public async Task Run(
             [ServiceBusTrigger(ExportQueue.QueueName, Connection = ExportQueue.ServiceBusConnectionConfigurationKey)]
             string myQueueItem,
-            [DurableClient] DurableTaskClient starter,
-            ILogger<ExportFunction> log)
+            [DurableClient] DurableTaskClient starter)
         {
             if (myQueueItem == null)
             {
@@ -84,7 +88,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func
             var requirement = new ExportDataRequirement(sentNotificationDataEntity, exportDataEntity, messageContent.UserId);
             if (!requirement.IsValid())
             {
-                log.LogError("Export data requirement is not valid.");
+                this.logger.LogError("Export data requirement is not valid.");
                 return;
             }
 
@@ -92,7 +96,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func
                 FunctionNames.ExportOrchestration,
                 requirement);
 
-            log.LogInformation($"Started orchestration with ID = '{instanceId}'.");
+            this.logger.LogInformation($"Started orchestration with ID = '{instanceId}'.");
         }
 
         private string GetFileName()

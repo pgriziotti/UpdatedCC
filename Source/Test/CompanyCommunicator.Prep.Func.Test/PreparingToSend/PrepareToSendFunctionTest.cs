@@ -35,10 +35,12 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test
         public void PrepareToSendFunctionConstructorNullValueTest()
         {
             // Arrange
-            Action action1 = () => new PrepareToSendFunction(null /*notificationDataRepository*/);
+            Action action1 = () => new PrepareToSendFunction(null /*notificationDataRepository*/, this.log.Object);
+            Action action2 = () => new PrepareToSendFunction(this.notificationDataRepository.Object, null /*logger*/);
 
             // Act and Assert.
             action1.Should().Throw<ArgumentNullException>("notificationDataRepository is null.");
+            action2.Should().Throw<ArgumentNullException>("logger is null.");
         }
 
         /// <summary>
@@ -48,7 +50,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test
         public void PrepareToSendFunctionConstructorSuccessTest()
         {
             // Arrange
-            Action action1 = () => new PrepareToSendFunction(this.notificationDataRepository.Object);
+            Action action1 = () => new PrepareToSendFunction(this.notificationDataRepository.Object, this.log.Object);
 
             // Act and Assert.
             action1.Should().NotThrow();
@@ -69,7 +71,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test
             this.notificationDataRepository.Setup(x => x.GetAsync(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(default(NotificationDataEntity)));
 
             // Act
-            Func<Task> task = async () => await activityContext.Run(myQueueItem, this.starter.Object, this.log.Object);
+            Func<Task> task = async () => await activityContext.Run(myQueueItem, this.starter.Object);
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -101,7 +103,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test
             // In the real Azure Functions host, the [DurableClient] binding supplies a FunctionsDurableTaskClient with
             // HttpBaseUrl already populated, so production behavior is unaffected; this is a unit-test harness
             // limitation only. See migration summary for details.
-            Func<Task> task = async () => await activityContext.Run(myQueueItem, this.starter.Object, this.log.Object);
+            Func<Task> task = async () => await activityContext.Run(myQueueItem, this.starter.Object);
 
             // Assert
             await task.Should().ThrowAsync<InvalidOperationException>();
@@ -114,7 +116,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test
         /// </summary>
         private PrepareToSendFunction GetPrepareToSendFunction()
         {
-            return new PrepareToSendFunction(this.notificationDataRepository.Object);
+            return new PrepareToSendFunction(this.notificationDataRepository.Object, this.log.Object);
         }
     }
 }

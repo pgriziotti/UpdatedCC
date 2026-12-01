@@ -55,7 +55,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export
         public void CreateInstance_AllParameters_ShouldBeSuccess()
         {
             // Arrange
-            Action action = () => new ExportFunction(this.notificationDataRepository.Object, this.exportDataRepository.Object, this.localizer.Object);
+            Action action = () => new ExportFunction(this.notificationDataRepository.Object, this.exportDataRepository.Object, this.localizer.Object, this.logger.Object);
 
             // Act and Assert.
             action.Should().NotThrow();
@@ -68,14 +68,16 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export
         public void CreateInstance_NullParamters_ThrowsArgumentNullException()
         {
             // Arrange
-            Action action1 = () => new ExportFunction(null /*notificationDataRepository*/, this.exportDataRepository.Object, this.localizer.Object);
-            Action action2 = () => new ExportFunction(this.notificationDataRepository.Object, null /*exportDataRepository*/, this.localizer.Object);
-            Action action3 = () => new ExportFunction(this.notificationDataRepository.Object, this.exportDataRepository.Object, null /*localizer*/);
+            Action action1 = () => new ExportFunction(null /*notificationDataRepository*/, this.exportDataRepository.Object, this.localizer.Object, this.logger.Object);
+            Action action2 = () => new ExportFunction(this.notificationDataRepository.Object, null /*exportDataRepository*/, this.localizer.Object, this.logger.Object);
+            Action action3 = () => new ExportFunction(this.notificationDataRepository.Object, this.exportDataRepository.Object, null /*localizer*/, this.logger.Object);
+            Action action4 = () => new ExportFunction(this.notificationDataRepository.Object, this.exportDataRepository.Object, this.localizer.Object, null /*logger*/);
 
             // Act and Assert.
             action1.Should().Throw<ArgumentNullException>("notificationDataRepository is null.");
             action2.Should().Throw<ArgumentNullException>("exportDataRepository is null.");
             action3.Should().Throw<ArgumentNullException>("localizer is null.");
+            action4.Should().Throw<ArgumentNullException>("logger is null.");
         }
 
         /// <summary>
@@ -93,7 +95,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export
             var mockStarter = starter?.Object;
 
             // Act
-            Func<Task> task = async () => await activityInstance.Run(myQueueItem, mockStarter, this.logger.Object);
+            Func<Task> task = async () => await activityInstance.Run(myQueueItem, mockStarter);
 
             // Assert
             await task.Should().ThrowAsync<ArgumentNullException>();
@@ -123,7 +125,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export
                 .ReturnsAsync(instanceId);
 
             // Act
-            await activityInstance.Run(messageContent, this.starter.Object, this.logger.Object);
+            await activityInstance.Run(messageContent, this.starter.Object);
 
             // Assert
             this.starter.Verify(x => x.ScheduleNewOrchestrationInstanceAsync(It.Is<TaskName>(x => x.Name.Equals(FunctionNames.ExportOrchestration)), It.IsAny<ExportDataRequirement>(), It.IsAny<StartOrchestrationOptions>(), It.IsAny<CancellationToken>()), Times.Once());
@@ -150,7 +152,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export
             this.starter.Setup(x => x.ScheduleNewOrchestrationInstanceAsync(It.IsAny<TaskName>(), It.IsAny<ExportDataRequirement>(), It.IsAny<StartOrchestrationOptions>(), It.IsAny<CancellationToken>())).ReturnsAsync(It.IsAny<string>());
 
             // Act
-            await activityInstance.Run(messageContent, this.starter.Object, this.logger.Object);
+            await activityInstance.Run(messageContent, this.starter.Object);
 
             // Assert
             this.starter.Verify(x => x.ScheduleNewOrchestrationInstanceAsync(It.Is<TaskName>(x => x.Name.Equals(FunctionNames.ExportOrchestration)), It.IsAny<ExportDataRequirement>(), It.IsAny<StartOrchestrationOptions>(), It.IsAny<CancellationToken>()), Times.Never());
@@ -162,7 +164,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export
         /// <returns>return the instance of ExportFunction.</returns>
         private ExportFunction GetExportFunction()
         {
-            return new ExportFunction(this.notificationDataRepository.Object, this.exportDataRepository.Object, this.localizer.Object);
+            return new ExportFunction(this.notificationDataRepository.Object, this.exportDataRepository.Object, this.localizer.Object, this.logger.Object);
         }
     }
 }
