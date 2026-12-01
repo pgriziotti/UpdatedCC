@@ -116,7 +116,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.PreparingToSend
 
                 await context.CallActivityAsync(
                     FunctionNames.HandleFailureActivity,
-                    (notificationDataEntity, ex),
+                    (notificationDataEntity, ex.Message),
                     FunctionSettings.DefaultRetryOptions);
             }
         }

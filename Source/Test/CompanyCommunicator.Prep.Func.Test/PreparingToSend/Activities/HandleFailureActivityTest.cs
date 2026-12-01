@@ -20,7 +20,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
     /// </summary>
     public class HandleFailureActivityTest
     {
-        private readonly Mock<Exception> exception = new Mock<Exception>();
+        private readonly string exceptionMessage = "Test exception message";
         private readonly Mock<IStringLocalizer<Strings>> localizer = new Mock<IStringLocalizer<Strings>>();
         private readonly Mock<INotificationDataRepository> notificationDataRepository = new Mock<INotificationDataRepository>();
 
@@ -61,7 +61,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task = async () => await activity.RunAsync((notificationDataEntity, this.exception.Object));
+            Func<Task> task = async () => await activity.RunAsync((notificationDataEntity, this.exceptionMessage));
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -87,14 +87,14 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task1 = async () => await activity.RunAsync((null /*notification*/, this.exception.Object));
-            Func<Task> task2 = async () => await activity.RunAsync((notificationDataEntity, null /*excepion.*/));
-            Func<Task> task3 = async () => await activity.RunAsync((null /*notification*/, null /*excepion.*/));
+            Func<Task> task1 = async () => await activity.RunAsync((null /*notification*/, this.exceptionMessage));
+            Func<Task> task2 = async () => await activity.RunAsync((notificationDataEntity, null /*exceptionMessage.*/));
+            Func<Task> task3 = async () => await activity.RunAsync((null /*notification*/, null /*exceptionMessage.*/));
 
             // Assert
             await task1.Should().ThrowAsync<ArgumentNullException>("notification is null");
-            await task2.Should().ThrowAsync<ArgumentNullException>("exception is null");
-            await task3.Should().ThrowAsync<ArgumentNullException>("notification and excepion are null");
+            await task2.Should().ThrowAsync<ArgumentNullException>("exceptionMessage is null");
+            await task3.Should().ThrowAsync<ArgumentNullException>("notification and exceptionMessage are null");
             this.notificationDataRepository.Verify(x => x.SaveExceptionInNotificationDataEntityAsync(It.Is<string>(x => x.Equals(notificationDataEntity.Id)), It.IsAny<string>()), Times.Never());
         }
 

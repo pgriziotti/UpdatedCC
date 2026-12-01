@@ -43,19 +43,19 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.PreparingToSend
         /// <returns>A task that represents the work queued to execute.</returns>
         [Function(FunctionNames.HandleFailureActivity)]
         public async Task RunAsync(
-            [ActivityTrigger](NotificationDataEntity notification, Exception exception) input)
+            [ActivityTrigger](NotificationDataEntity notification, string exceptionMessage) input)
         {
             if (input.notification == null)
             {
                 throw new ArgumentNullException(nameof(input.notification));
             }
 
-            if (input.exception == null)
+            if (input.exceptionMessage == null)
             {
-                throw new ArgumentNullException(nameof(input.exception));
+                throw new ArgumentNullException(nameof(input.exceptionMessage));
             }
 
-            var errorMessage = this.localizer.GetString("FailtoPrepareMessageFormat", input.exception.Message);
+            var errorMessage = this.localizer.GetString("FailtoPrepareMessageFormat", input.exceptionMessage);
             await this.notificationDataRepository
                 .SaveExceptionInNotificationDataEntityAsync(input.notification.Id, errorMessage);
         }
