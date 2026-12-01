@@ -1,4 +1,4 @@
-﻿// <copyright file="SendFileCardActivityTest.cs" company="Microsoft">
+// <copyright file="SendFileCardActivityTest.cs" company="Microsoft">
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 // </copyright>
@@ -36,7 +36,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Activit
         private readonly Mock<IOptions<TeamsConversationOptions>> options = new Mock<IOptions<TeamsConversationOptions>>();
         private readonly Mock<INotificationDataRepository> notificationDataRepository = new Mock<INotificationDataRepository>();
         private readonly Mock<IStringLocalizer<Strings>> localizer = new Mock<IStringLocalizer<Strings>>();
-        private readonly Mock<ILogger> log = new Mock<ILogger>();
+        private readonly Mock<ILogger<SendFileCardActivity>> log = new Mock<ILogger<SendFileCardActivity>>();
         private readonly Mock<ITurnContext> turnContext = new Mock<ITurnContext>();
 
         /// <summary>
@@ -48,7 +48,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Activit
             // Arrange
             this.botOptions.Setup(x => x.Value).Returns(new BotOptions() { AuthorAppId = "AuthorAppId" });
             this.options.Setup(x => x.Value).Returns(new TeamsConversationOptions() { MaxAttemptsToCreateConversation = 10 });
-            Action action = () => new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, this.userDataRepository.Object, this.conversationService.Object, this.options.Object, this.notificationDataRepository.Object, this.localizer.Object);
+            Action action = () => new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, this.userDataRepository.Object, this.conversationService.Object, this.options.Object, this.notificationDataRepository.Object, this.localizer.Object, this.log.Object);
 
             // Act and Assert.
             action.Should().NotThrow();
@@ -61,13 +61,14 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Activit
         public void CreateInstance_NullParamters_ThrowsArgumentNullException()
         {
             // Arrange
-            Action action1 = () => new SendFileCardActivity(null/*botOptions*/, this.botAdapter.Object, this.userDataRepository.Object, this.conversationService.Object, this.options.Object, this.notificationDataRepository.Object, this.localizer.Object);
-            Action action2 = () => new SendFileCardActivity(this.botOptions.Object, null/*botAdapter*/, this.userDataRepository.Object, this.conversationService.Object, this.options.Object, this.notificationDataRepository.Object, this.localizer.Object);
-            Action action3 = () => new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, null/*userDataRepository*/, this.conversationService.Object, this.options.Object, this.notificationDataRepository.Object, this.localizer.Object);
-            Action action4 = () => new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, this.userDataRepository.Object, null/*conversationService*/, this.options.Object, this.notificationDataRepository.Object, this.localizer.Object);
-            Action action5 = () => new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, this.userDataRepository.Object, this.conversationService.Object, null/*options*/, this.notificationDataRepository.Object, this.localizer.Object);
-            Action action6 = () => new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, this.userDataRepository.Object, this.conversationService.Object, this.options.Object, null/*notificationDataRepository*/, this.localizer.Object);
-            Action action7 = () => new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, this.userDataRepository.Object, this.conversationService.Object, this.options.Object, this.notificationDataRepository.Object, null/*localizer*/);
+            Action action1 = () => new SendFileCardActivity(null/*botOptions*/, this.botAdapter.Object, this.userDataRepository.Object, this.conversationService.Object, this.options.Object, this.notificationDataRepository.Object, this.localizer.Object, this.log.Object);
+            Action action2 = () => new SendFileCardActivity(this.botOptions.Object, null/*botAdapter*/, this.userDataRepository.Object, this.conversationService.Object, this.options.Object, this.notificationDataRepository.Object, this.localizer.Object, this.log.Object);
+            Action action3 = () => new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, null/*userDataRepository*/, this.conversationService.Object, this.options.Object, this.notificationDataRepository.Object, this.localizer.Object, this.log.Object);
+            Action action4 = () => new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, this.userDataRepository.Object, null/*conversationService*/, this.options.Object, this.notificationDataRepository.Object, this.localizer.Object, this.log.Object);
+            Action action5 = () => new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, this.userDataRepository.Object, this.conversationService.Object, null/*options*/, this.notificationDataRepository.Object, this.localizer.Object, this.log.Object);
+            Action action6 = () => new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, this.userDataRepository.Object, this.conversationService.Object, this.options.Object, null/*notificationDataRepository*/, this.localizer.Object, this.log.Object);
+            Action action7 = () => new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, this.userDataRepository.Object, this.conversationService.Object, this.options.Object, this.notificationDataRepository.Object, null/*localizer*/, this.log.Object);
+            Action action8 = () => new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, this.userDataRepository.Object, this.conversationService.Object, this.options.Object, this.notificationDataRepository.Object, this.localizer.Object, null/*log*/);
 
             // Act and Assert.
             action1.Should().Throw<ArgumentNullException>("botOptions is null.");
@@ -77,6 +78,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Activit
             action5.Should().Throw<ArgumentNullException>("options is null.");
             action6.Should().Throw<ArgumentNullException>("notificationDataRepository is null.");
             action7.Should().Throw<ArgumentNullException>("localizer is null.");
+            action8.Should().Throw<ArgumentNullException>("log is null.");
         }
 
         /// <summary>
@@ -104,7 +106,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Activit
             this.userDataRepository.Setup(x => x.CreateOrUpdateAsync(It.IsAny<UserDataEntity>())).Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task = async () => await activityInstance.SendFileCardActivityAsync((It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), this.log.Object);
+            Func<Task> task = async () => await activityInstance.SendFileCardActivityAsync((It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()));
 
             // Assert
             await task.Should().ThrowAsync<ApplicationException>();
@@ -136,7 +138,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Activit
             this.notificationDataRepository.Setup(x => x.SaveWarningInNotificationDataEntityAsync(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task = async () => await activityInstance.SendFileCardActivityAsync((It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), this.log.Object);
+            Func<Task> task = async () => await activityInstance.SendFileCardActivityAsync((It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()));
 
             // Assert
             await task.Should().ThrowAsync<Exception>();
@@ -169,7 +171,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Activit
             this.notificationDataRepository.Setup(x => x.SaveWarningInNotificationDataEntityAsync(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task = async () => await activityInstance.SendFileCardActivityAsync((It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), this.log.Object);
+            Func<Task> task = async () => await activityInstance.SendFileCardActivityAsync((It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()));
 
             // Assert
             await task.Should().ThrowAsync<ApplicationException>();
@@ -199,7 +201,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Activit
             this.turnContext.Setup(x => x.SendActivityAsync(It.IsAny<IActivity>(), It.IsAny<CancellationToken>())).ReturnsAsync(resourceResponse);
 
             // Act
-            var result = await activityInstance.SendFileCardActivityAsync((It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), this.log.Object);
+            var result = await activityInstance.SendFileCardActivityAsync((It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()));
 
             // Assert
             Assert.NotNull(result);
@@ -218,7 +220,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Activit
         {
             this.botOptions.Setup(x => x.Value).Returns(new BotOptions() { AuthorAppId = "AuthorAppId" });
             this.options.Setup(x => x.Value).Returns(new TeamsConversationOptions() { MaxAttemptsToCreateConversation = 10 });
-            return new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, this.userDataRepository.Object, this.conversationService.Object, this.options.Object, this.notificationDataRepository.Object, this.localizer.Object);
+            return new SendFileCardActivity(this.botOptions.Object, this.botAdapter.Object, this.userDataRepository.Object, this.conversationService.Object, this.options.Object, this.notificationDataRepository.Object, this.localizer.Object, this.log.Object);
         }
     }
 }

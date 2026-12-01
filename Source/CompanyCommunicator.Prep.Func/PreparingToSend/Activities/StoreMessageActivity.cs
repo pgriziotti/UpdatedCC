@@ -23,6 +23,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.PreparingToSend
         private readonly ISendingNotificationDataRepository sendingNotificationDataRepository;
         private readonly AdaptiveCardCreator adaptiveCardCreator;
         private readonly IMemoryCache memoryCache;
+        private readonly ILogger<StoreMessageActivity> logger;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="StoreMessageActivity"/> class.
@@ -30,15 +31,19 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.PreparingToSend
         /// <param name="notificationRepo">Sending notification data repository.</param>
         /// <param name="cardCreator">The adaptive card creator.</param>
         /// <param name="memoryCache">The memory cache.</param>
+        /// <param name="logger">Logger. Isolated worker functions do not reliably support binding
+        /// ILogger as an ActivityTrigger method parameter, so it is obtained via constructor
+        /// injection instead (see SendFunction for the same pattern).</param>
         public StoreMessageActivity(
             ISendingNotificationDataRepository notificationRepo,
             AdaptiveCardCreator cardCreator,
-            IMemoryCache memoryCache)
+            IMemoryCache memoryCache,
+            ILogger<StoreMessageActivity> logger)
         {
             this.sendingNotificationDataRepository = notificationRepo ?? throw new ArgumentNullException(nameof(notificationRepo));
             this.adaptiveCardCreator = cardCreator ?? throw new ArgumentNullException(nameof(cardCreator));
             this.memoryCache = memoryCache ?? throw new ArgumentNullException(nameof(memoryCache));
-
+            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         /// <summary>
@@ -46,11 +51,9 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.PreparingToSend
         /// </summary>
         /// <param name="notification">A notification to be sent to recipients.</param>
         /// <returns>A task that represents the work queued to execute.</returns>
-        /// <param name="log">Logging service.</param>
         [Function(FunctionNames.StoreMessageActivity)]
         public async Task RunAsync(
-            [ActivityTrigger] NotificationDataEntity notification,
-            ILogger log)
+            [ActivityTrigger] NotificationDataEntity notification)
         {
             if (notification == null)
             {
@@ -69,7 +72,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.PreparingToSend
                     imageLink = await this.sendingNotificationDataRepository.GetImageAsync(notification.ImageBase64BlobName);
                     this.memoryCache.Set(cacheKeySentImage, imageLink, TimeSpan.FromHours(Constants.CacheDurationInHours));
 
-                    log.LogInformation($"Successfully cached the image." +
+                    this.logger.LogInformation($"Successfully cached the image." +
                                     $"\nNotificationId Id: {notification.Id}");
                 }
 

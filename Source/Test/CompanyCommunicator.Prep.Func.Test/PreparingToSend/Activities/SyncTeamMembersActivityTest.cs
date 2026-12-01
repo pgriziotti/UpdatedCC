@@ -1,4 +1,4 @@
-﻿// <copyright file="SyncTeamMembersActivityTest.cs" company="Microsoft">
+// <copyright file="SyncTeamMembersActivityTest.cs" company="Microsoft">
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 // </copyright>
@@ -31,7 +31,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
     {
         private readonly Mock<ITeamMembersService> membersService = new Mock<ITeamMembersService>();
         private readonly Mock<IStringLocalizer<Strings>> localier = new Mock<IStringLocalizer<Strings>>();
-        private readonly Mock<ILogger> logger = new Mock<ILogger>();
+        private readonly Mock<ILogger<SyncTeamMembersActivity>> logger = new Mock<ILogger<SyncTeamMembersActivity>>();
         private readonly Mock<IUserDataRepository> userDataRepository = new Mock<IUserDataRepository>();
         private readonly Mock<ISentNotificationDataRepository> sentNotificationDataRepository = new Mock<ISentNotificationDataRepository>();
         private readonly Mock<INotificationDataRepository> notificationDataRepository = new Mock<INotificationDataRepository>();
@@ -47,14 +47,15 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         public void SyncTeamMembersActivityConstructorTest()
         {
             // Arrange
-            Action action1 = () => new SyncTeamMembersActivity(null /*teamDataRepository*/, this.membersService.Object, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.userDataRepository.Object, this.userTypeService.Object);
-            Action action2 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, null /*membersService*/, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.userDataRepository.Object, this.userTypeService.Object);
-            Action action3 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, null /*notificationDataRepository*/, this.sentNotificationDataRepository.Object, this.localier.Object, this.userDataRepository.Object, this.userTypeService.Object);
-            Action action4 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, this.notificationDataRepository.Object, null /*sentNotificationDataRepository*/, this.localier.Object, this.userDataRepository.Object, this.userTypeService.Object);
-            Action action5 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, null /*localier*/, this.userDataRepository.Object, this.userTypeService.Object);
-            Action action6 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, null /*userDataRepository*/, this.userTypeService.Object);
-            Action action7 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.userDataRepository.Object, null /*userTypeService*/);
-            Action action8 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.userDataRepository.Object, this.userTypeService.Object);
+            Action action1 = () => new SyncTeamMembersActivity(null /*teamDataRepository*/, this.membersService.Object, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.userDataRepository.Object, this.userTypeService.Object, this.logger.Object);
+            Action action2 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, null /*membersService*/, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.userDataRepository.Object, this.userTypeService.Object, this.logger.Object);
+            Action action3 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, null /*notificationDataRepository*/, this.sentNotificationDataRepository.Object, this.localier.Object, this.userDataRepository.Object, this.userTypeService.Object, this.logger.Object);
+            Action action4 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, this.notificationDataRepository.Object, null /*sentNotificationDataRepository*/, this.localier.Object, this.userDataRepository.Object, this.userTypeService.Object, this.logger.Object);
+            Action action5 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, null /*localier*/, this.userDataRepository.Object, this.userTypeService.Object, this.logger.Object);
+            Action action6 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, null /*userDataRepository*/, this.userTypeService.Object, this.logger.Object);
+            Action action7 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.userDataRepository.Object, null /*userTypeService*/, this.logger.Object);
+            Action action8 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.userDataRepository.Object, this.userTypeService.Object, this.logger.Object);
+            Action action9 = () => new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.userDataRepository.Object, this.userTypeService.Object, null /*logger*/);
 
             // Act and Assert.
             action1.Should().Throw<ArgumentNullException>("teamDataRepository is null.");
@@ -63,8 +64,9 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             action4.Should().Throw<ArgumentNullException>("sentNotificationDataRepository is null.");
             action5.Should().Throw<ArgumentNullException>("localier is null.");
             action6.Should().Throw<ArgumentNullException>("userDataRepository is null.");
-            action6.Should().Throw<ArgumentNullException>("userTypeService is null.");
+            action7.Should().Throw<ArgumentNullException>("userTypeService is null.");
             action8.Should().NotThrow();
+            action9.Should().Throw<ArgumentNullException>("logger is null.");
         }
 
         /// <summary>
@@ -98,7 +100,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            await activityContext.RunAsync((this.notificationId, this.teamId), this.logger.Object);
+            await activityContext.RunAsync((this.notificationId, this.teamId));
 
             // Assert
             this.sentNotificationDataRepository.Verify(x => x.BatchInsertOrMergeAsync(It.IsAny<IEnumerable<SentNotificationDataEntity>>()), Times.Once);
@@ -134,7 +136,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            await activityContext.RunAsync((this.notificationId, this.teamId), this.logger.Object);
+            await activityContext.RunAsync((this.notificationId, this.teamId));
 
             // Assert
             this.sentNotificationDataRepository.Verify(x => x.BatchInsertOrMergeAsync(It.IsAny<IEnumerable<SentNotificationDataEntity>>()), Times.Once);
@@ -172,7 +174,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            await activityContext.RunAsync((this.notificationId, this.teamId), this.logger.Object);
+            await activityContext.RunAsync((this.notificationId, this.teamId));
 
             // Assert
             this.sentNotificationDataRepository.Verify(x => x.BatchInsertOrMergeAsync(It.Is<IEnumerable<SentNotificationDataEntity>>(l => l.Count() == 2)), Times.Once);
@@ -209,7 +211,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            await activityContext.RunAsync((this.notificationId, this.teamId), this.logger.Object);
+            await activityContext.RunAsync((this.notificationId, this.teamId));
 
             // Assert
             this.sentNotificationDataRepository.Verify(x => x.BatchInsertOrMergeAsync(It.IsAny<IEnumerable<SentNotificationDataEntity>>()), Times.Once);
@@ -245,7 +247,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            await activityContext.RunAsync((this.notificationId, this.teamId), this.logger.Object);
+            await activityContext.RunAsync((this.notificationId, this.teamId));
 
             // Assert
             this.sentNotificationDataRepository.Verify(x => x.BatchInsertOrMergeAsync(It.Is<IEnumerable<SentNotificationDataEntity>>(x => x.Count() == 0)), Times.Once);
@@ -283,7 +285,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            await activityContext.RunAsync((this.notificationId, this.teamId), this.logger.Object);
+            await activityContext.RunAsync((this.notificationId, this.teamId));
 
             // Assert
             this.sentNotificationDataRepository.Verify(x => x.BatchInsertOrMergeAsync(It.Is<IEnumerable<SentNotificationDataEntity>>(l => l.Count() == 1)), Times.Once);
@@ -308,7 +310,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task = async () => await activityContext.RunAsync((this.notificationId, this.teamId), this.logger.Object);
+            Func<Task> task = async () => await activityContext.RunAsync((this.notificationId, this.teamId));
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -334,7 +336,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .ReturnsAsync(userDataEntities);
 
             // Act
-            Func<Task> task = async () => await activityContext.RunAsync((this.notificationId, this.teamId), this.logger.Object);
+            Func<Task> task = async () => await activityContext.RunAsync((this.notificationId, this.teamId));
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -354,14 +356,12 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             var activityContext = this.GetSyncTeamMembersActivity();
 
             // Act
-            Func<Task> task = async () => await activityContext.RunAsync((null /*notificationId*/, teamId), this.logger.Object);
-            Func<Task> task1 = async () => await activityContext.RunAsync((notificationId, null /*teamId*/), this.logger.Object);
-            Func<Task> task2 = async () => await activityContext.RunAsync((notificationId, teamId), null /*logger*/);
+            Func<Task> task = async () => await activityContext.RunAsync((null /*notificationId*/, teamId));
+            Func<Task> task1 = async () => await activityContext.RunAsync((notificationId, null /*teamId*/));
 
             // Assert
             await task.Should().ThrowAsync<ArgumentNullException>("notificationId is null");
             await task1.Should().ThrowAsync<ArgumentNullException>("teamId is null");
-            await task2.Should().ThrowAsync<ArgumentNullException>("logger is null");
         }
 
         /// <summary>
@@ -369,7 +369,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         /// </summary>
         private SyncTeamMembersActivity GetSyncTeamMembersActivity()
         {
-            return new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.userDataRepository.Object, this.userTypeService.Object);
+            return new SyncTeamMembersActivity(this.teamDataRepository.Object, this.membersService.Object, this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.userDataRepository.Object, this.userTypeService.Object, this.logger.Object);
         }
     }
 }

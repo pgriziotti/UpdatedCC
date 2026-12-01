@@ -27,7 +27,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
     public class SyncTeamsActivityTest
     {
         private readonly Mock<IStringLocalizer<Strings>> localier = new Mock<IStringLocalizer<Strings>>();
-        private readonly Mock<ILogger> log = new Mock<ILogger>();
+        private readonly Mock<ILogger<SyncTeamsActivity>> log = new Mock<ILogger<SyncTeamsActivity>>();
         private readonly Mock<ISentNotificationDataRepository> sentNotificationDataRepository = new Mock<ISentNotificationDataRepository>();
         private readonly Mock<INotificationDataRepository> notificationDataRepository = new Mock<INotificationDataRepository>();
         private readonly Mock<ITeamDataRepository> teamDataRepository = new Mock<ITeamDataRepository>();
@@ -40,12 +40,13 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         public void SyncTeamsActivityConstructorTest()
         {
             // Arrange
-            Action action1 = () => new SyncTeamsActivity(null /*teamDataRepository*/, this.sentNotificationDataRepository.Object, this.localier.Object, this.notificationDataRepository.Object, this.recipientsService.Object);
-            Action action2 = () => new SyncTeamsActivity(this.teamDataRepository.Object, null /*sentNotificationDataRepository*/, this.localier.Object, this.notificationDataRepository.Object, this.recipientsService.Object);
-            Action action3 = () => new SyncTeamsActivity(this.teamDataRepository.Object, this.sentNotificationDataRepository.Object, null /*localizer*/, this.notificationDataRepository.Object, this.recipientsService.Object);
-            Action action4 = () => new SyncTeamsActivity(this.teamDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, null /*notificationDataRepository*/, this.recipientsService.Object);
-            Action action5 = () => new SyncTeamsActivity(this.teamDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.notificationDataRepository.Object, this.recipientsService.Object);
-            Action action6 = () => new SyncTeamsActivity(this.teamDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.notificationDataRepository.Object, null /*recipientsService*/);
+            Action action1 = () => new SyncTeamsActivity(null /*teamDataRepository*/, this.sentNotificationDataRepository.Object, this.localier.Object, this.notificationDataRepository.Object, this.recipientsService.Object, this.log.Object);
+            Action action2 = () => new SyncTeamsActivity(this.teamDataRepository.Object, null /*sentNotificationDataRepository*/, this.localier.Object, this.notificationDataRepository.Object, this.recipientsService.Object, this.log.Object);
+            Action action3 = () => new SyncTeamsActivity(this.teamDataRepository.Object, this.sentNotificationDataRepository.Object, null /*localizer*/, this.notificationDataRepository.Object, this.recipientsService.Object, this.log.Object);
+            Action action4 = () => new SyncTeamsActivity(this.teamDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, null /*notificationDataRepository*/, this.recipientsService.Object, this.log.Object);
+            Action action5 = () => new SyncTeamsActivity(this.teamDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.notificationDataRepository.Object, this.recipientsService.Object, this.log.Object);
+            Action action6 = () => new SyncTeamsActivity(this.teamDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.notificationDataRepository.Object, null /*recipientsService*/, this.log.Object);
+            Action action7 = () => new SyncTeamsActivity(this.teamDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.notificationDataRepository.Object, this.recipientsService.Object, null /*logger*/);
 
             // Act and Assert.
             action1.Should().Throw<ArgumentNullException>("teamDataRepository is null.");
@@ -53,7 +54,8 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             action3.Should().Throw<ArgumentNullException>("localizer is null.");
             action4.Should().Throw<ArgumentNullException>("notificationDataRepository is null.");
             action5.Should().NotThrow();
-            action4.Should().Throw<ArgumentNullException>("recipientsService is null.");
+            action6.Should().Throw<ArgumentNullException>("recipientsService is null.");
+            action7.Should().Throw<ArgumentNullException>("logger is null.");
         }
 
         /// <summary>
@@ -93,7 +95,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             RecipientsInfo recipientsInfo = default;
             Func<Task> task = async () =>
             {
-                recipientsInfo = await activityContext.RunAsync(notification, this.log.Object);
+                recipientsInfo = await activityContext.RunAsync(notification);
             };
 
             // Assert
@@ -137,7 +139,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task = async () => await activityContext.RunAsync(notification, this.log.Object);
+            Func<Task> task = async () => await activityContext.RunAsync(notification);
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -165,14 +167,10 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             this.teamDataRepository.Setup(x => x.GetTeamDataEntitiesByIdsAsync(It.IsAny<IEnumerable<string>>())).ReturnsAsync(teamData);
 
             // Act
-            Func<Task> task1 = async () => await activityContext.RunAsync(null /*notification*/, null/*logger*/);
-            Func<Task> task2 = async () => await activityContext.RunAsync(null /*notification*/, this.log.Object);
-            Func<Task> task3 = async () => await activityContext.RunAsync(notification, null /*logger*/);
+            Func<Task> task2 = async () => await activityContext.RunAsync(null /*notification*/);
 
             // Assert
-            await task1.Should().ThrowAsync<ArgumentNullException>();
             await task2.Should().ThrowAsync<ArgumentNullException>("notification is null");
-            await task3.Should().ThrowAsync<ArgumentNullException>("logger is null");
         }
 
         /// <summary>
@@ -180,7 +178,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         /// </summary>
         private SyncTeamsActivity GetSyncTamActivity()
         {
-            return new SyncTeamsActivity(this.teamDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.notificationDataRepository.Object, this.recipientsService.Object);
+            return new SyncTeamsActivity(this.teamDataRepository.Object, this.sentNotificationDataRepository.Object, this.localier.Object, this.notificationDataRepository.Object, this.recipientsService.Object, this.log.Object);
         }
     }
 }

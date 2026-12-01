@@ -25,7 +25,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         private readonly Mock<AdaptiveCardCreator> adaptiveCardCreator = new Mock<AdaptiveCardCreator>();
         private readonly Mock<ISendingNotificationDataRepository> sendingNotificationDataRepository = new Mock<ISendingNotificationDataRepository>();
         private readonly Mock<IMemoryCache> memoryCache = new Mock<IMemoryCache>();
-        private readonly Mock<ILogger> logger = new Mock<ILogger>();
+        private readonly Mock<ILogger<StoreMessageActivity>> logger = new Mock<ILogger<StoreMessageActivity>>();
 
         /// <summary>
         /// Constructor tests.
@@ -34,14 +34,16 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         public void StoreMessageActivityConstructorTest()
         {
             // Arrange
-            Action action1 = () => new StoreMessageActivity(null /*notificationRepo*/, this.adaptiveCardCreator.Object, this.memoryCache.Object);
-            Action action2 = () => new StoreMessageActivity(this.sendingNotificationDataRepository.Object, null /*cardCreator*/, this.memoryCache.Object);
-            Action action3 = () => new StoreMessageActivity(this.sendingNotificationDataRepository.Object, this.adaptiveCardCreator.Object, this.memoryCache.Object);
+            Action action1 = () => new StoreMessageActivity(null /*notificationRepo*/, this.adaptiveCardCreator.Object, this.memoryCache.Object, this.logger.Object);
+            Action action2 = () => new StoreMessageActivity(this.sendingNotificationDataRepository.Object, null /*cardCreator*/, this.memoryCache.Object, this.logger.Object);
+            Action action3 = () => new StoreMessageActivity(this.sendingNotificationDataRepository.Object, this.adaptiveCardCreator.Object, this.memoryCache.Object, this.logger.Object);
+            Action action4 = () => new StoreMessageActivity(this.sendingNotificationDataRepository.Object, this.adaptiveCardCreator.Object, this.memoryCache.Object, null /*logger*/);
 
             // Act and Assert.
             action1.Should().Throw<ArgumentNullException>("notificationRepo is null.");
             action2.Should().Throw<ArgumentNullException>("cardCreator is null.");
             action3.Should().NotThrow();
+            action4.Should().Throw<ArgumentNullException>("logger is null.");
         }
 
         /// <summary>
@@ -66,7 +68,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task = async () => await activityContext.RunAsync(notification, this.logger.Object);
+            Func<Task> task = async () => await activityContext.RunAsync(notification);
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -92,7 +94,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task = async () => await activityContext.RunAsync(null, this.logger.Object);
+            Func<Task> task = async () => await activityContext.RunAsync(null);
 
             // Assert
             await task.Should().ThrowAsync<ArgumentNullException>("notification is null");
@@ -105,7 +107,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         /// <returns>return the instance of StoreMessageActivity.</returns>
         private StoreMessageActivity GetStoreMessageActivity()
         {
-            return new StoreMessageActivity(this.sendingNotificationDataRepository.Object, this.adaptiveCardCreator.Object, this.memoryCache.Object);
+            return new StoreMessageActivity(this.sendingNotificationDataRepository.Object, this.adaptiveCardCreator.Object, this.memoryCache.Object, this.logger.Object);
         }
     }
 }

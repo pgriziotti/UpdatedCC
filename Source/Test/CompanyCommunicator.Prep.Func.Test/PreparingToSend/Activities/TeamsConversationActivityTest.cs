@@ -1,4 +1,4 @@
-﻿// <copyright file="TeamsConversationActivityTest.cs" company="Microsoft">
+// <copyright file="TeamsConversationActivityTest.cs" company="Microsoft">
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 // </copyright>
@@ -31,7 +31,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         private readonly Mock<IAppManagerService> appManagerService = new Mock<IAppManagerService>();
         private readonly Mock<IChatsService> chatsService = new Mock<IChatsService>();
         private readonly Mock<IAppSettingsService> appSettingsService = new Mock<IAppSettingsService>();
-        private readonly Mock<ILogger> logger = new Mock<ILogger>();
+        private readonly Mock<ILogger<TeamsConversationActivity>> logger = new Mock<ILogger<TeamsConversationActivity>>();
         private readonly Mock<IStringLocalizer<Strings>> localizer = new Mock<IStringLocalizer<Strings>>();
         private readonly Mock<ISentNotificationDataRepository> sentNotificationDataRepository = new Mock<ISentNotificationDataRepository>();
         private readonly Mock<INotificationDataRepository> notificationDataRepository = new Mock<INotificationDataRepository>();
@@ -45,16 +45,17 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         public void TeamsConversationActivityConstructorTest()
         {
             // Arrange
-            Action action1 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, null /*userDataRepository*/, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object);
-            Action action2 = () => new TeamsConversationActivity(null /*conversationService*/, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object);
-            Action action3 = () => new TeamsConversationActivity(this.conversationService.Object, null /*sentNotificationDataRepository*/, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object);
-            Action action4 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, null /*notificationDataRepository*/, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object);
-            Action action5 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, null /*appManagerService*/, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object);
-            Action action6 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, null /*chatsService*/, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object);
-            Action action7 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, null /*appSettingsService*/, Options.Create(new TeamsConversationOptions()), this.localizer.Object);
-            Action action8 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), null /*localizer*/);
-            Action action9 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, null /*options*/, this.localizer.Object);
-            Action action10 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object);
+            Action action1 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, null /*userDataRepository*/, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object, this.logger.Object);
+            Action action2 = () => new TeamsConversationActivity(null /*conversationService*/, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object, this.logger.Object);
+            Action action3 = () => new TeamsConversationActivity(this.conversationService.Object, null /*sentNotificationDataRepository*/, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object, this.logger.Object);
+            Action action4 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, null /*notificationDataRepository*/, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object, this.logger.Object);
+            Action action5 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, null /*appManagerService*/, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object, this.logger.Object);
+            Action action6 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, null /*chatsService*/, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object, this.logger.Object);
+            Action action7 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, null /*appSettingsService*/, Options.Create(new TeamsConversationOptions()), this.localizer.Object, this.logger.Object);
+            Action action8 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), null /*localizer*/, this.logger.Object);
+            Action action9 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, null /*options*/, this.localizer.Object, this.logger.Object);
+            Action action10 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object, this.logger.Object);
+            Action action11 = () => new TeamsConversationActivity(this.conversationService.Object, this.sentNotificationDataRepository.Object, this.userDataRepository.Object, this.notificationDataRepository.Object, this.appManagerService.Object, this.chatsService.Object, this.appSettingsService.Object, Options.Create(new TeamsConversationOptions()), this.localizer.Object, null /*logger*/);
 
             // Act and Assert.
             action1.Should().Throw<ArgumentNullException>("userDataRepository is null.");
@@ -67,6 +68,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             action8.Should().Throw<ArgumentNullException>("options is null.");
             action9.Should().Throw<ArgumentNullException>("localizer is null.");
             action10.Should().NotThrow();
+            action11.Should().Throw<ArgumentNullException>("logger is null.");
         }
 
         /// <summary>
@@ -85,7 +87,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             };
 
             // Act
-            Func<Task> task = async () => await activityContext.CreateConversationAsync((notificationId, "batchPartitionKey", reciepient), this.logger.Object);
+            Func<Task> task = async () => await activityContext.CreateConversationAsync((notificationId, "batchPartitionKey", reciepient));
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -128,7 +130,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.CompletedTask);
 
             // Act
-            Func<Task> task = async () => await activityContext.CreateConversationAsync((notificationId, "batchPartitionKey", recipient), this.logger.Object);
+            Func<Task> task = async () => await activityContext.CreateConversationAsync((notificationId, "batchPartitionKey", recipient));
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -160,7 +162,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             };
 
             // Act
-            Func<Task> task = async () => await activityContext.CreateConversationAsync((notificationId, "batchPartitionKey", recipient), this.logger.Object);
+            Func<Task> task = async () => await activityContext.CreateConversationAsync((notificationId, "batchPartitionKey", recipient));
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -184,7 +186,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             };
 
             // Act
-            Func<Task> task = async () => await activityContext.CreateConversationAsync((notificationId, "batchPartitionKey", recipient), this.logger.Object);
+            Func<Task> task = async () => await activityContext.CreateConversationAsync((notificationId, "batchPartitionKey", recipient));
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -209,7 +211,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             };
 
             // Act
-            Func<Task> task = async () => await activityContext.CreateConversationAsync((notificationId, "batchPartitionKey", recipient), this.logger.Object);
+            Func<Task> task = async () => await activityContext.CreateConversationAsync((notificationId, "batchPartitionKey", recipient));
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -249,7 +251,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                 .Returns(Task.FromResult(serviceUrl));
 
             // Act
-            Func<Task> task = async () => await activityContext.CreateConversationAsync((notificationId, "batchPartitionKey", recipient), this.logger.Object);
+            Func<Task> task = async () => await activityContext.CreateConversationAsync((notificationId, "batchPartitionKey", recipient));
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -280,16 +282,14 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             SentNotificationDataEntity recipient = new SentNotificationDataEntity();
 
             // Act
-            Func<Task> task = async () => await activityContext.CreateConversationAsync((null /*notificationId*/, batchPartitionKey, recipient), this.logger.Object);
-            Func<Task> task1 = async () => await activityContext.CreateConversationAsync((notificationId, null /*batchPartitionKey*/, recipient), this.logger.Object);
-            Func<Task> task2 = async () => await activityContext.CreateConversationAsync((notificationId, batchPartitionKey, null /*recipient*/), this.logger.Object);
-            Func<Task> task3 = async () => await activityContext.CreateConversationAsync((notificationId, batchPartitionKey, recipient), null /*log*/);
+            Func<Task> task = async () => await activityContext.CreateConversationAsync((null /*notificationId*/, batchPartitionKey, recipient));
+            Func<Task> task1 = async () => await activityContext.CreateConversationAsync((notificationId, null /*batchPartitionKey*/, recipient));
+            Func<Task> task2 = async () => await activityContext.CreateConversationAsync((notificationId, batchPartitionKey, null /*recipient*/));
 
             // Assert
             await task.Should().ThrowAsync<ArgumentNullException>("notificationId is null");
             await task1.Should().ThrowAsync<ArgumentNullException>("batch partition key is null");
             await task2.Should().ThrowAsync<ArgumentNullException>("recipient is null");
-            await task3.Should().ThrowAsync<ArgumentNullException>("log is null");
         }
 
         /// <summary>
@@ -310,7 +310,8 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
                     ProactivelyInstallUserApp = proactivelyInstallUserApp,
                     MaxAttemptsToCreateConversation = this.maxAttempts,
                 }),
-                this.localizer.Object);
+                this.localizer.Object,
+                this.logger.Object);
         }
     }
 }

@@ -114,7 +114,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             this.sentNotificationDataRepository.Setup(x => x.BatchInsertOrMergeAsync(It.IsAny<IEnumerable<SentNotificationDataEntity>>()));
 
             // Act
-            Func<Task> task = async () => await activityContext.RunAsync(notification, this.logger.Object);
+            Func<Task> task = async () => await activityContext.RunAsync(notification);
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -167,7 +167,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             this.sentNotificationDataRepository.Setup(x => x.BatchInsertOrMergeAsync(It.IsAny<IEnumerable<SentNotificationDataEntity>>()));
 
             // Act
-            Func<Task> task = async () => await activityContext.RunAsync(notification, this.logger.Object);
+            Func<Task> task = async () => await activityContext.RunAsync(notification);
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -218,7 +218,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             this.sentNotificationDataRepository.Setup(x => x.BatchInsertOrMergeAsync(It.IsAny<IEnumerable<SentNotificationDataEntity>>()));
 
             // Act
-            Func<Task> task = async () => await activityContext.RunAsync(notification, this.logger.Object);
+            Func<Task> task = async () => await activityContext.RunAsync(notification);
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -266,7 +266,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             this.sentNotificationDataRepository.Setup(x => x.BatchInsertOrMergeAsync(It.IsAny<IEnumerable<SentNotificationDataEntity>>()));
 
             // Act
-            await activityContext.RunAsync(notification, this.logger.Object);
+            await activityContext.RunAsync(notification);
 
             // Assert
             this.userDataRepository.Verify(x => x.InsertOrMergeAsync(It.IsAny<UserDataEntity>()), Times.Never);
@@ -309,7 +309,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             };
             this.userService.Setup(x => x.GetAllUsersAsync(It.IsAny<string>())).ThrowsAsync(serviceException);
 
-            Func<Task> task = async () => await activityContext.RunAsync(notification, this.logger.Object);
+            Func<Task> task = async () => await activityContext.RunAsync(notification);
 
             // Assert
             await task.Should().ThrowAsync<InvalidOperationException>();
@@ -368,7 +368,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             this.sentNotificationDataRepository.Setup(x => x.BatchInsertOrMergeAsync(It.IsAny<IEnumerable<SentNotificationDataEntity>>()));
 
             // Act
-            await activityContext.RunAsync(notification, this.logger.Object);
+            await activityContext.RunAsync(notification);
 
             // Assert
             this.userDataRepository.Verify(x => x.InsertOrMergeAsync(It.IsAny<UserDataEntity>()), Times.Never);
@@ -416,7 +416,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             this.sentNotificationDataRepository.Setup(x => x.BatchInsertOrMergeAsync(It.IsAny<IEnumerable<SentNotificationDataEntity>>()));
 
             // Act
-            await activityContext.RunAsync(notification, this.logger.Object);
+            await activityContext.RunAsync(notification);
 
             // Assert
             this.userDataRepository.Verify(x => x.InsertOrMergeAsync(It.Is<UserDataEntity>(x => x.RowKey == tuple.Item1.FirstOrDefault().Id)), Times.Never);
@@ -433,7 +433,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             var activityContext = this.GetSyncAllUsersActivity();
 
             // Act
-            Func<Task> task = async () => await activityContext.RunAsync(null /*notification*/, this.logger.Object);
+            Func<Task> task = async () => await activityContext.RunAsync(null /*notification*/);
 
             // Assert
             await task.Should().ThrowAsync<ArgumentNullException>("notification is null");

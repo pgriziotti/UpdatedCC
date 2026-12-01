@@ -23,7 +23,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
     {
         private readonly Mock<IDataQueue> dataQueue = new Mock<IDataQueue>();
         private readonly Mock<INotificationDataRepository> notificationDataRepository = new Mock<INotificationDataRepository>();
-        private readonly Mock<ILogger<NotificationDataRepository>> logger = new Mock<ILogger<NotificationDataRepository>>();
+        private readonly Mock<ILogger<DataAggregationTriggerActivity>> logger = new Mock<ILogger<DataAggregationTriggerActivity>>();
         private readonly int messageDelayInSeconds = 20;
 
         /// <summary>
@@ -33,16 +33,18 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         public void DataAggregationTriggerActivityConstructorTest()
         {
             // Arrange
-            Action action1 = () => new DataAggregationTriggerActivity(null /*notificationDataRepository*/, this.dataQueue.Object, Options.Create(new DataQueueMessageOptions()));
-            Action action2 = () => new DataAggregationTriggerActivity(this.notificationDataRepository.Object, null /*dataQueue*/, Options.Create(new DataQueueMessageOptions()));
-            Action action3 = () => new DataAggregationTriggerActivity(this.notificationDataRepository.Object, this.dataQueue.Object, null /*Ioptions<DataQueueMessageOptions>*/);
-            Action action4 = () => new DataAggregationTriggerActivity(this.notificationDataRepository.Object, this.dataQueue.Object, Options.Create(new DataQueueMessageOptions() { MessageDelayInSeconds = this.messageDelayInSeconds }));
+            Action action1 = () => new DataAggregationTriggerActivity(null /*notificationDataRepository*/, this.dataQueue.Object, Options.Create(new DataQueueMessageOptions()), this.logger.Object);
+            Action action2 = () => new DataAggregationTriggerActivity(this.notificationDataRepository.Object, null /*dataQueue*/, Options.Create(new DataQueueMessageOptions()), this.logger.Object);
+            Action action3 = () => new DataAggregationTriggerActivity(this.notificationDataRepository.Object, this.dataQueue.Object, null /*Ioptions<DataQueueMessageOptions>*/, this.logger.Object);
+            Action action4 = () => new DataAggregationTriggerActivity(this.notificationDataRepository.Object, this.dataQueue.Object, Options.Create(new DataQueueMessageOptions() { MessageDelayInSeconds = this.messageDelayInSeconds }), this.logger.Object);
+            Action action5 = () => new DataAggregationTriggerActivity(this.notificationDataRepository.Object, this.dataQueue.Object, Options.Create(new DataQueueMessageOptions()), null /*logger*/);
 
             // Act and Assert.
             action1.Should().Throw<ArgumentNullException>("notificationDataRepository is null.");
             action2.Should().Throw<ArgumentNullException>("dataQueue is null.");
             action3.Should().Throw<ArgumentNullException>("options is null.");
             action4.Should().NotThrow();
+            action5.Should().Throw<ArgumentNullException>("logger is null.");
         }
 
         /// <summary>
@@ -56,7 +58,6 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             var dataAggregationTriggerActivity = this.GetDataAggregationTriggerActivity();
             var notificationId = "notificationId1";
             var recipientCount = 1;
-            Mock<ILogger> logger = new Mock<ILogger>();
             NotificationDataEntity notificationData = new NotificationDataEntity()
             {
                 Id = notificationId,
@@ -73,7 +74,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             var messageDelayInTimeSpan = new TimeSpan(0, 0, this.messageDelayInSeconds);
 
             // Act
-            Func<Task> task = async () => await dataAggregationTriggerActivity.RunAsync((notificationId, recipientCount), logger.Object);
+            Func<Task> task = async () => await dataAggregationTriggerActivity.RunAsync((notificationId, recipientCount));
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -94,7 +95,6 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             var dataAggregationTriggerActivity = this.GetDataAggregationTriggerActivity();
             var notificationId = "notificationId1";
             var recipientCount = 1;
-            Mock<ILogger> logger = new Mock<ILogger>();
 
             this.notificationDataRepository
                 .Setup(x => x.GetAsync(It.IsAny<string>(), It.IsAny<string>()))
@@ -108,7 +108,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             var messageDelayInTimeSpan = new TimeSpan(0, 0, this.messageDelayInSeconds);
 
             // Act
-            Func<Task> task = async () => await dataAggregationTriggerActivity.RunAsync((notificationId, recipientCount), logger.Object);
+            Func<Task> task = async () => await dataAggregationTriggerActivity.RunAsync((notificationId, recipientCount));
 
             // Assert
             await task.Should().NotThrowAsync();
@@ -129,7 +129,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             var recipientCount = 2;
 
             // Act
-            Func<Task> task = async () => await dataAggregationTriggerActivity.RunAsync((null /*notificationId*/, recipientCount), this.logger.Object);
+            Func<Task> task = async () => await dataAggregationTriggerActivity.RunAsync((null /*notificationId*/, recipientCount));
 
             // Assert
             await task.Should().ThrowAsync<ArgumentNullException>("notificationId is null");
@@ -149,8 +149,8 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
             var recipientCountNegative = -1;
 
             // Act
-            Func<Task> task1 = async () => await dataAggregationTriggerActivity.RunAsync((notificationId, recipientCountZero), this.logger.Object);
-            Func<Task> task2 = async () => await dataAggregationTriggerActivity.RunAsync((notificationId, recipientCountNegative), this.logger.Object);
+            Func<Task> task1 = async () => await dataAggregationTriggerActivity.RunAsync((notificationId, recipientCountZero));
+            Func<Task> task2 = async () => await dataAggregationTriggerActivity.RunAsync((notificationId, recipientCountNegative));
 
             // Assert
             await task1.Should().ThrowAsync<ArgumentOutOfRangeException>($"Recipient count should be > 0. Value: {recipientCountZero}");
@@ -163,7 +163,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.PreparingToSen
         /// <returns>return the instance of DataAggregationTriggerActivity.</returns>
         private DataAggregationTriggerActivity GetDataAggregationTriggerActivity()
         {
-            return new DataAggregationTriggerActivity(this.notificationDataRepository.Object, this.dataQueue.Object, Options.Create(new DataQueueMessageOptions() { MessageDelayInSeconds = this.messageDelayInSeconds }));
+            return new DataAggregationTriggerActivity(this.notificationDataRepository.Object, this.dataQueue.Object, Options.Create(new DataQueueMessageOptions() { MessageDelayInSeconds = this.messageDelayInSeconds }), this.logger.Object);
         }
     }
 }
