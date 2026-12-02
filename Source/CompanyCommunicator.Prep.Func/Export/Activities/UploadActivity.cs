@@ -12,7 +12,6 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Export.Activities
     using System.Linq;
     using System.Threading.Tasks;
     using CsvHelper;
-    using global::Azure.Storage.Blobs.Models;
     using Microsoft.Azure.Functions.Worker;
     using Microsoft.Extensions.Localization;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common;
@@ -75,7 +74,18 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Export.Activities
 
             var blobContainerClient = this.storageClientFactory.CreateBlobContainerClient(Constants.BlobContainerName);
             await blobContainerClient.CreateIfNotExistsAsync();
-            await blobContainerClient.SetAccessPolicyAsync(PublicAccessType.None);
+
+            // Note: SetAccessPolicyAsync(PublicAccessType.None) was intentionally removed (same fix
+            // as BlobStorageProvider.GetBlobContainer). Containers are already private (no public
+            // access) by default when created without specifying a public access type, so the call
+            // was redundant. It is also incompatible with storage accounts that have "Allow Blob
+            // public access" disabled at the account level (allowBlobPublicAccess = false, the
+            // secure, recommended setting): the Storage service rejects *any* SetAccessPolicy call in
+            // that configuration - even one that only requests PublicAccessType.None - with a 403
+            // AuthorizationPermissionMismatch. That exception was being swallowed by the Durable
+            // Functions orchestration without ever reaching HandleExportFailureActivity's cleanup,
+            // which left a permanently "InProgress" ExportData entity and made "Export detailed
+            // results" silently stay disabled forever for that user/notification pair.
             var blob = blobContainerClient.GetBlobClient(uploadData.fileName);
 
             using var memorystream = new MemoryStream();
