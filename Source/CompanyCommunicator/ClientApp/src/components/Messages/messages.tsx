@@ -184,10 +184,29 @@ class Messages extends React.Component<IMessageProps, IMessageState> {
             case "Canceling":
                 text = this.localize("Canceling");
                 break;
-            case "Canceled":
             case "Sent":
+                // Terminal state: reuse the same localized word already used
+                // for the "Sent" date column header, so no new translation
+                // keys are needed across the 20 supported locales.
+                text = this.localize("Sent");
+                break;
             case "Failed":
-                text = "";
+                // Terminal state: reuse the existing tooltip wording for the
+                // failure icon so the label stays consistent and localized.
+                text = this.localize("TooltipFailure");
+                break;
+            case "Canceled":
+                // Terminal state: reuse the existing tooltip wording for the
+                // canceled icon so the label stays consistent and localized.
+                text = this.localize("TooltipCanceled");
+                break;
+            default:
+                // "Unknown" (and any unexpected/future status) previously
+                // rendered as an empty status column with no indication of
+                // why. Surface it instead of leaving the row blank.
+                if (message.status) {
+                    text = this.localize("TooltipUnknown");
+                }
         }
 
         return (<Text truncated content={text} />);
