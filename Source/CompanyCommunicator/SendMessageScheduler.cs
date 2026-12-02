@@ -93,7 +93,27 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator
                 foreach (var notificationEntity in notificationEntities)
                 {
                     this.smslogger.LogInformation("[CC Scheduler] sending notification: {0}", notificationEntity.Title);
-                    this.SendNotification(notificationEntity.Id);
+
+                    try
+                    {
+                        // Awaited (and wrapped in its own try/catch) so that an exception while
+                        // processing one scheduled notification cannot terminate the process and
+                        // cannot prevent the remaining notifications in this batch from being
+                        // processed. Previously this was an unawaited call to an async void method
+                        // with no try/catch of its own: any exception thrown inside it (e.g. a
+                        // transient Service Bus or storage failure) was unobserved and propagated
+                        // to the process' SynchronizationContext, crashing the entire w3wp worker.
+                        // Because the timer re-runs with TimeSpan.Zero initial delay on every app
+                        // restart, and the same still-pending notification would be picked up again
+                        // immediately, this produced a crash-restart loop that kept the whole Web
+                        // App unavailable (intermittent 502s) until the notification was manually
+                        // unscheduled.
+                        await this.SendNotification(notificationEntity.Id);
+                    }
+                    catch (Exception ex)
+                    {
+                        this.smslogger.LogError(ex, $"[CC Scheduler] Failed to send scheduled notification, Id: {notificationEntity.Id}.");
+                    }
                 }
             }
             catch (Exception ex)
@@ -102,7 +122,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator
             }
         }
 
-        private async void SendNotification(string id)
+        private async Task SendNotification(string id)
         {
             var draftNotificationDataEntity = await this.notificationDataRepository.GetAsync(
                 NotificationDataTableNames.DraftNotificationsPartition,
