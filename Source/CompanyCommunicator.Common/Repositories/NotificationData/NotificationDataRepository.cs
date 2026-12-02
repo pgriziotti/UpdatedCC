@@ -161,7 +161,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Common.Repositories.Notificat
                     ButtonLink = draftNotificationEntity.ButtonLink,
                     Buttons = draftNotificationEntity.Buttons,
                     CreatedBy = draftNotificationEntity.CreatedBy,
-                    CreatedDate = draftNotificationEntity.CreatedDate,
+                    CreatedDate = EnsureUtcKind(draftNotificationEntity.CreatedDate),
                     ChannelId = draftNotificationEntity.ChannelId,
                     ChannelImage = draftNotificationEntity.ChannelImage,
                     ChannelTitle = draftNotificationEntity.ChannelTitle,
@@ -169,7 +169,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Common.Repositories.Notificat
                     IsDraft = false,
                     IsImportant = draftNotificationEntity.IsImportant,
                     IsScheduled = draftNotificationEntity.IsScheduled,
-                    ScheduledDate = draftNotificationEntity.ScheduledDate,
+                    ScheduledDate = EnsureUtcKind(draftNotificationEntity.ScheduledDate),
                     Teams = draftNotificationEntity.Teams,
                     Rosters = draftNotificationEntity.Rosters,
                     Groups = draftNotificationEntity.Groups,
@@ -197,6 +197,39 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Common.Repositories.Notificat
                 this.Logger.LogError(ex, ex.Message);
                 throw;
             }
+        }
+
+        /// <summary>
+        /// Ensures a <see cref="DateTime"/> value read back from table storage carries
+        /// <see cref="DateTimeKind.Utc"/> before it is written into another entity.
+        /// The Azure.Data.Tables SDK throws a <see cref="NotSupportedException"/> ("...requires
+        /// it to be UTC...") if a DateTime property with <see cref="DateTimeKind.Unspecified"/>
+        /// or <see cref="DateTimeKind.Local"/> is serialized on write. Values coming out of table
+        /// storage are always logically UTC (the table service itself only stores UTC instants),
+        /// so re-labeling the Kind here is safe and does not shift the underlying instant.
+        /// </summary>
+        /// <param name="value">The date/time value to normalize.</param>
+        /// <returns>The same instant with <see cref="DateTimeKind.Utc"/> Kind, or null.</returns>
+        private static DateTime? EnsureUtcKind(DateTime? value)
+        {
+            if (!value.HasValue)
+            {
+                return null;
+            }
+
+            return EnsureUtcKind(value.Value);
+        }
+
+        /// <summary>
+        /// Non-nullable overload of <see cref="EnsureUtcKind(DateTime?)"/>.
+        /// </summary>
+        /// <param name="value">The date/time value to normalize.</param>
+        /// <returns>The same instant with <see cref="DateTimeKind.Utc"/> Kind.</returns>
+        private static DateTime EnsureUtcKind(DateTime value)
+        {
+            return value.Kind == DateTimeKind.Utc
+                ? value
+                : DateTime.SpecifyKind(value, DateTimeKind.Utc);
         }
 
         /// <inheritdoc/>
