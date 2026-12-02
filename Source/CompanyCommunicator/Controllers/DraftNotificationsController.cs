@@ -63,6 +63,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Controllers
         /// <param name="groupsService">group service.</param>
         /// <param name="storageClientFactory">Storage Library.</param>
         /// <param name="userAppOptions">Options for the user app.</param>
+        /// <param name="blobStorageProvider">Blob storage provider instance.</param>
         public DraftNotificationsController(
             INotificationDataRepository notificationDataRepository,
             ITeamDataRepository teamDataRepository,
@@ -71,7 +72,8 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Controllers
             IStringLocalizer<Strings> localizer,
             IGroupsService groupsService,
             IStorageClientFactory storageClientFactory,
-            IOptions<UserAppOptions> userAppOptions)
+            IOptions<UserAppOptions> userAppOptions,
+            IBlobStorageProvider blobStorageProvider)
         {
             this.notificationDataRepository = notificationDataRepository ?? throw new ArgumentNullException(nameof(notificationDataRepository));
             this.teamDataRepository = teamDataRepository ?? throw new ArgumentNullException(nameof(teamDataRepository));
@@ -81,8 +83,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Controllers
             this.storageClientFactory = storageClientFactory ?? throw new ArgumentNullException(nameof(storageClientFactory));
             this.userAppOptions = userAppOptions?.Value ?? throw new ArgumentNullException(nameof(userAppOptions));
             this.appSettingsService = appSettingsService ?? throw new ArgumentNullException(nameof(appSettingsService));
-
-            // this.blobStorageProvider = blobStorageProvider ?? throw new ArgumentException(nameof(blobStorageProvider));
+            this.blobStorageProvider = blobStorageProvider ?? throw new ArgumentNullException(nameof(blobStorageProvider));
         }
 
         /// <summary>
