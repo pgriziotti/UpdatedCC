@@ -48,7 +48,7 @@
     "Description": "The X.509 certificate name of the user bot Azure AD app."
   },
   "isUpgrade": {
-    "Value": false,
+    "Value": true,
     "Description": "If this is an upgrade for old version of the app template, then value should be true. Otherwise, false is default (First-time deployment)."
   },
   "customDomainOption": {
@@ -108,7 +108,7 @@
     "Description": "The size of the hosting plan (small - 1, medium - 2, or large - 3). Default value: 1"
   },
   "gitRepoUrl": {
-    "Value": "https://github.com/cristianoag/microsoft-teams-apps-company-communicator.git",
+    "Value": "https://github.com/pgriziotti/UpdatedCC.git",
     "Description": "The URL to the GitHub repository to deploy."
   },
   "gitBranch": {
