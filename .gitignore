@@ -340,7 +340,6 @@ ASALocalRun/
 .mfractor/
 /Source/CompanyCommunicator/Properties/ServiceDependencies/m365x257948-cc - Web Deploy
 /patches
-/Manifest
 
 # Deployment parameter files containing real secrets (app registration client secrets, etc.)
 # Never commit these - only the *.parameters.json templates with <<value>> placeholders are safe to commit.
@@ -349,3 +348,12 @@ ASALocalRun/
 # One-off ARM template copies with secrets baked in as defaultValue, used only for manual
 # Azure Portal "Custom deployment" testing. Never commit these.
 **/azuredeploy.sandbox-test.json
+
+# Manifest/ now ships the empty merge-field templates (manifest_users.json, manifest_authors.json)
+# plus color.png/outline.png - these contain only <<placeholder>> values and are safe to commit, and
+# are required by Deployment/deploy.ps1's GenerateAppManifestPackage function (it throws if missing).
+# Keep excluded: the *.compiled.json files deploy.ps1 generates with real per-environment values
+# (actual bot App IDs, tenant hostname, developer name/contact) merged in, and the packaged *.zip
+# app files deploy.ps1 produces from them - both are environment-specific output, not source.
+Manifest/*.compiled.json
+Manifest/*.zip
