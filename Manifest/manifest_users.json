@@ -27,7 +27,8 @@
     "botId": "<<botId>>",
     "scopes": [
       "personal",
-      "team"
+      "team",
+      "copilot"
     ],
     "supportsFiles": false,
     "isNotificationOnly": true
