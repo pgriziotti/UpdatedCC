@@ -331,6 +331,48 @@
       "metadata": {
         "description": "Semicolon-delimited list of the master admins (UPNs) allowed to setup and configure targeting mode."
       }
+    },
+    "EnableSendToTeams": {
+      "defaultValue": true,
+      "type": "bool",
+      "metadata": {
+        "description": "If false, hides and blocks the 'Send to the General channel of specific teams' audience option."
+      }
+    },
+    "EnableSendToRosters": {
+      "defaultValue": true,
+      "type": "bool",
+      "metadata": {
+        "description": "If false, hides and blocks the 'Send in chat to members of the following teams' audience option."
+      }
+    },
+    "EnableSendToAllUsers": {
+      "defaultValue": true,
+      "type": "bool",
+      "metadata": {
+        "description": "If false, hides and blocks the 'Send in chat to everyone' audience option."
+      }
+    },
+    "EnableSendToGroups": {
+      "defaultValue": true,
+      "type": "bool",
+      "metadata": {
+        "description": "If false, hides and blocks the 'Send in chat to members of M365/Distribution/Security groups' audience option."
+      }
+    },
+    "EnableSendToCsv": {
+      "defaultValue": true,
+      "type": "bool",
+      "metadata": {
+        "description": "If false, hides and blocks the 'Send in chat to a CSV list of users' audience option."
+      }
+    },
+    "EnableExportReport": {
+      "defaultValue": true,
+      "type": "bool",
+      "metadata": {
+        "description": "If false, hides and blocks the 'Export detailed results' feature."
+      }
     }
   },
   "variables": {
@@ -808,7 +850,13 @@
             "ImageUploadBlobStorage": "[parameters('ImageUploadBlobStorage')]",
             "ImageUploadBlobStorageSasDurationHours": "[parameters('ImageUploadBlobStorageSasDurationHours')]",
             "TargetingEnabled": "[parameters('TargetingEnabled')]",
-            "MasterAdminUpns": "[parameters('MasterAdminUpns')]"
+            "MasterAdminUpns": "[parameters('MasterAdminUpns')]",
+            "EnableSendToTeams": "[parameters('EnableSendToTeams')]",
+            "EnableSendToRosters": "[parameters('EnableSendToRosters')]",
+            "EnableSendToAllUsers": "[parameters('EnableSendToAllUsers')]",
+            "EnableSendToGroups": "[parameters('EnableSendToGroups')]",
+            "EnableSendToCsv": "[parameters('EnableSendToCsv')]",
+            "EnableExportReport": "[parameters('EnableExportReport')]"
           }
         },
         {

@@ -487,7 +487,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Controllers
                 SendingStartedDate = notificationEntity.SendingStartedDate,
                 ErrorMessage = notificationEntity.ErrorMessage,
                 WarningMessage = notificationEntity.WarningMessage,
-                CanDownload = userNotificationDownload == null,
+                CanDownload = this.userAppOptions.EnableExportReport && userNotificationDownload == null,
                 SendingCompleted = notificationEntity.IsCompleted(),
                 Reads = notificationEntity.Reads,
                 CsvUsers = notificationEntity.CsvUsers,

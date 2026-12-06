@@ -95,6 +95,24 @@ param defaultCulture string = 'en-US'
 @description('Comma-delimited list of the supported cultures.')
 param supportedCultures string = 'ar-SA,de-DE,en-US,es-ES,fr-FR,he-IL,ja-JP,ko-KR,pt-BR,ru-RU,zh-CN,zh-TW'
 
+@description('If false, hides and blocks the "Send to the General channel of specific teams" audience option.')
+param enableSendToTeams bool = true
+
+@description('If false, hides and blocks the "Send in chat to members of the following teams" audience option.')
+param enableSendToRosters bool = true
+
+@description('If false, hides and blocks the "Send in chat to everyone" audience option.')
+param enableSendToAllUsers bool = true
+
+@description('If false, hides and blocks the "Send in chat to members of M365/Distribution/Security groups" audience option.')
+param enableSendToGroups bool = true
+
+@description('If false, hides and blocks the "Send in chat to a CSV list of users" audience option.')
+param enableSendToCsv bool = true
+
+@description('If false, hides and blocks the "Export detailed results" feature.')
+param enableExportReport bool = true
+
 @allowed([
   'Custom domain name (recommended)'
   'Azure Front Door'
@@ -601,6 +619,12 @@ resource botAppSettings 'Microsoft.Web/sites/config@2023-12-01' = {
     ImageUploadBlobStorageSasDurationHours: string(imageUploadBlobStorageSasDurationHours)
     TargetingEnabled: string(targetingEnabled)
     MasterAdminUpns: masterAdminUpns
+    EnableSendToTeams: string(enableSendToTeams)
+    EnableSendToRosters: string(enableSendToRosters)
+    EnableSendToAllUsers: string(enableSendToAllUsers)
+    EnableSendToGroups: string(enableSendToGroups)
+    EnableSendToCsv: string(enableSendToCsv)
+    EnableExportReport: string(enableExportReport)
   }
 }
 

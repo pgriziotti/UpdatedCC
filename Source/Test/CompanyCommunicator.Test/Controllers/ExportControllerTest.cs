@@ -12,11 +12,13 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Test.Controllers
     using FluentAssertions;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Options;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Repositories.ExportData;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Repositories.SentNotificationData;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Repositories.TeamData;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Repositories.UserData;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Services;
+    using Microsoft.Teams.Apps.CompanyCommunicator.Common.Services.CommonBot;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Services.MessageQueues.ExportQueue;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Services.Teams;
     using Microsoft.Teams.Apps.CompanyCommunicator.Controllers;
@@ -36,8 +38,17 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Test.Controllers
         private readonly Mock<ITeamMembersService> memberService = new Mock<ITeamMembersService>();
         private readonly Mock<ITeamDataRepository> teamDataRepository = new Mock<ITeamDataRepository>();
         private readonly Mock<IAppSettingsService> appSettingsService = new Mock<IAppSettingsService>();
+        private readonly Mock<IOptions<BotOptions>> botOptions = new Mock<IOptions<BotOptions>>();
         private readonly string claimTypeUserId = "ClaimTypeUserId";
         private readonly string claimTypeTenantId = "ClaimTypeTenantId";
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ExportControllerTest"/> class.
+        /// </summary>
+        public ExportControllerTest()
+        {
+            this.botOptions.Setup(x => x.Value).Returns(new BotOptions());
+        }
 
         /// <summary>
         /// Constructor test for all parameters.
@@ -46,7 +57,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Test.Controllers
         public void CreateInstance_AllParameters_ShouldBeSuccess()
         {
             // Arrange
-            Action action = () => new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, this.userDataRepository.Object, this.exportQueue.Object, this.memberService.Object, this.teamDataRepository.Object, this.appSettingsService.Object);
+            Action action = () => new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, this.userDataRepository.Object, this.exportQueue.Object, this.memberService.Object, this.teamDataRepository.Object, this.appSettingsService.Object, this.botOptions.Object);
 
             // Act and Assert.
             action.Should().NotThrow();
@@ -59,13 +70,14 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Test.Controllers
         public void CreateInstance_NullParameter_ThrowsArgumentNullException()
         {
             // Arrange
-            Action action1 = () => new ExportController(null /*sentNotificationDataRepositor*/, this.exportDataRepository.Object, this.userDataRepository.Object, this.exportQueue.Object, this.memberService.Object, this.teamDataRepository.Object, this.appSettingsService.Object);
-            Action action2 = () => new ExportController(this.sentNotificationDataRepository.Object, null /*exportDataRepository*/, this.userDataRepository.Object, this.exportQueue.Object, this.memberService.Object, this.teamDataRepository.Object, this.appSettingsService.Object);
-            Action action3 = () => new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, null/*userDataRepository*/, this.exportQueue.Object, this.memberService.Object, this.teamDataRepository.Object, this.appSettingsService.Object);
-            Action action4 = () => new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, this.userDataRepository.Object, null/*exportQueue*/, this.memberService.Object, this.teamDataRepository.Object, this.appSettingsService.Object);
-            Action action5 = () => new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, this.userDataRepository.Object, this.exportQueue.Object, null/*memberService*/, this.teamDataRepository.Object, this.appSettingsService.Object);
-            Action action6 = () => new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, this.userDataRepository.Object, this.exportQueue.Object, this.memberService.Object, null/*teamDataRepository*/, this.appSettingsService.Object);
-            Action action7 = () => new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, this.userDataRepository.Object, this.exportQueue.Object, this.memberService.Object, this.teamDataRepository.Object, null/*appSettingsService*/);
+            Action action1 = () => new ExportController(null /*sentNotificationDataRepositor*/, this.exportDataRepository.Object, this.userDataRepository.Object, this.exportQueue.Object, this.memberService.Object, this.teamDataRepository.Object, this.appSettingsService.Object, this.botOptions.Object);
+            Action action2 = () => new ExportController(this.sentNotificationDataRepository.Object, null /*exportDataRepository*/, this.userDataRepository.Object, this.exportQueue.Object, this.memberService.Object, this.teamDataRepository.Object, this.appSettingsService.Object, this.botOptions.Object);
+            Action action3 = () => new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, null/*userDataRepository*/, this.exportQueue.Object, this.memberService.Object, this.teamDataRepository.Object, this.appSettingsService.Object, this.botOptions.Object);
+            Action action4 = () => new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, this.userDataRepository.Object, null/*exportQueue*/, this.memberService.Object, this.teamDataRepository.Object, this.appSettingsService.Object, this.botOptions.Object);
+            Action action5 = () => new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, this.userDataRepository.Object, this.exportQueue.Object, null/*memberService*/, this.teamDataRepository.Object, this.appSettingsService.Object, this.botOptions.Object);
+            Action action6 = () => new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, this.userDataRepository.Object, this.exportQueue.Object, this.memberService.Object, null/*teamDataRepository*/, this.appSettingsService.Object, this.botOptions.Object);
+            Action action7 = () => new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, this.userDataRepository.Object, this.exportQueue.Object, this.memberService.Object, this.teamDataRepository.Object, null/*appSettingsService*/, this.botOptions.Object);
+            Action action8 = () => new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, this.userDataRepository.Object, this.exportQueue.Object, this.memberService.Object, this.teamDataRepository.Object, this.appSettingsService.Object, null/*botOptions*/);
 
             // Act and Assert.
             action1.Should().Throw<ArgumentNullException>("notificationDataRepository is null.");
@@ -75,6 +87,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Test.Controllers
             action5.Should().Throw<ArgumentNullException>("localizer is null.");
             action6.Should().Throw<ArgumentNullException>("groupsService is null.");
             action7.Should().Throw<ArgumentNullException>("appSettingsService is null.");
+            action8.Should().Throw<ArgumentNullException>("botOptions is null.");
         }
 
         /// <summary>
@@ -92,6 +105,25 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Test.Controllers
 
             // Assert
             await task.Should().ThrowAsync<ArgumentNullException>("exportRequest is null");
+        }
+
+        /// <summary>
+        /// Test case to verify the export endpoint is blocked with a Forbid (403) result when
+        /// EnableExportReport is set to false, regardless of the request payload.
+        /// </summary>
+        /// <returns>A task that represents the work queued to execute.</returns>
+        [Fact]
+        public async Task Export_EnableExportReportFalse_ReturnsForbid()
+        {
+            // Arrange
+            this.botOptions.Setup(x => x.Value).Returns(new BotOptions() { EnableExportReport = false });
+            var controller = this.GetControllerInstance();
+
+            // Act
+            var result = await controller.ExportNotificationAsync(new ExportRequest());
+
+            // Assert
+            result.Should().BeOfType<ForbidResult>();
         }
 
         /// <summary>
@@ -207,7 +239,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Test.Controllers
         /// </summary>
         private ExportController GetControllerInstance()
         {
-            var controller = new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, this.userDataRepository.Object, this.exportQueue.Object, this.memberService.Object, this.teamDataRepository.Object, this.appSettingsService.Object);
+            var controller = new ExportController(this.sentNotificationDataRepository.Object, this.exportDataRepository.Object, this.userDataRepository.Object, this.exportQueue.Object, this.memberService.Object, this.teamDataRepository.Object, this.appSettingsService.Object, this.botOptions.Object);
             var user = new ClaimsPrincipal(new ClaimsIdentity(
                 new Claim[]
             {

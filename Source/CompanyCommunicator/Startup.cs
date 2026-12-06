@@ -100,6 +100,12 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator
                     botOptions.ImageUploadBlobStorage = configuration.GetValue<bool>("ImageUploadBlobStorage");
                     botOptions.DisableReadTracking = configuration.GetValue<bool>("DisableReadTracking");
                     botOptions.TenantId = configuration.GetValue<string>("TenantId");
+                    botOptions.EnableSendToTeams = configuration.GetValue<bool>("EnableSendToTeams", true);
+                    botOptions.EnableSendToRosters = configuration.GetValue<bool>("EnableSendToRosters", true);
+                    botOptions.EnableSendToAllUsers = configuration.GetValue<bool>("EnableSendToAllUsers", true);
+                    botOptions.EnableSendToGroups = configuration.GetValue<bool>("EnableSendToGroups", true);
+                    botOptions.EnableSendToCsv = configuration.GetValue<bool>("EnableSendToCsv", true);
+                    botOptions.EnableExportReport = configuration.GetValue<bool>("EnableExportReport", true);
                 });
             services.AddOptions<BotFilterMiddlewareOptions>()
                 .Configure<IConfiguration>((botFilterMiddlewareOptions, configuration) =>
@@ -153,6 +159,13 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator
                         configuration.GetValue<bool>("DisableReadTracking", false);
 
                     options.MaxNumberOfTeams = configuration.GetValue<int>("MaxNumberOfTeams", 20);
+
+                    options.EnableSendToTeams = configuration.GetValue<bool>("EnableSendToTeams", true);
+                    options.EnableSendToRosters = configuration.GetValue<bool>("EnableSendToRosters", true);
+                    options.EnableSendToAllUsers = configuration.GetValue<bool>("EnableSendToAllUsers", true);
+                    options.EnableSendToGroups = configuration.GetValue<bool>("EnableSendToGroups", true);
+                    options.EnableSendToCsv = configuration.GetValue<bool>("EnableSendToCsv", true);
+                    options.EnableExportReport = configuration.GetValue<bool>("EnableExportReport", true);
                 });
 
             services.AddOptions();

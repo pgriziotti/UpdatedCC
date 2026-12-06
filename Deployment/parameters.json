@@ -99,6 +99,30 @@
     "Value": "ar-SA,de-DE,en-US,es-ES,fr-FR,he-IL,ja-JP,ko-KR,pt-BR,ru-RU,zh-CN,zh-TW",
     "Description": "Comma-delimited list of the supported cultures."
   },
+  "EnableSendToTeams": {
+    "Value": true,
+    "Description": "If false, hides and blocks the 'Send to the General channel of specific teams' audience option. Default is true (enabled)."
+  },
+  "EnableSendToRosters": {
+    "Value": true,
+    "Description": "If false, hides and blocks the 'Send in chat to members of the following teams' audience option. Default is true (enabled)."
+  },
+  "EnableSendToAllUsers": {
+    "Value": true,
+    "Description": "If false, hides and blocks the 'Send in chat to everyone' audience option. Default is true (enabled)."
+  },
+  "EnableSendToGroups": {
+    "Value": true,
+    "Description": "If false, hides and blocks the 'Send in chat to members of M365/Distribution/Security groups' audience option. Default is true (enabled)."
+  },
+  "EnableSendToCsv": {
+    "Value": true,
+    "Description": "If false, hides and blocks the 'Send in chat to a CSV list of users' audience option. Default is true (enabled)."
+  },
+  "EnableExportReport": {
+    "Value": true,
+    "Description": "If false, hides and blocks the 'Export detailed results' feature. Default is true (enabled)."
+  },
   "hostingPlanSku": {
     "Value": "Standard",
     "Description": "The pricing tier for the hosting plan. Default value: Standard. You may choose between Basic, Standard and Premium."

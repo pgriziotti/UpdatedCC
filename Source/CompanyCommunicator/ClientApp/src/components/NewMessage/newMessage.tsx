@@ -141,6 +141,11 @@ class NewMessage extends React.Component<INewMessageProps, formState> {
     masterAdminUpns: string; // property to store value with the master admins
     imageUploadBlobStorage: boolean; //property to store value indicating if the upload to blob storage is enabled or not
     imageSize: number;
+    enableSendToTeams: boolean; // property to store value indicating if the "Send to the General channel of specific teams" audience option is enabled
+    enableSendToRosters: boolean; // property to store value indicating if the "Send in chat to members of the following teams" audience option is enabled
+    enableSendToAllUsers: boolean; // property to store value indicating if the "Send in chat to everyone" audience option is enabled
+    enableSendToGroups: boolean; // property to store value indicating if the "Send in chat to groups" audience option is enabled
+    enableSendToCsv: boolean; // property to store value indicating if the "Send in chat to a CSV list of users" audience option is enabled
 
     constructor(props: INewMessageProps) {
         super(props);
@@ -152,6 +157,13 @@ class NewMessage extends React.Component<INewMessageProps, formState> {
         this.masterAdminUpns = "";
         this.imageUploadBlobStorage = false;
         this.imageSize = 0;
+        // All feature flags below default to true (enabled) until getAppSettings() resolves,
+        // matching the legacy behavior for installations that predate these settings.
+        this.enableSendToTeams = true;
+        this.enableSendToRosters = true;
+        this.enableSendToAllUsers = true;
+        this.enableSendToGroups = true;
+        this.enableSendToCsv = true;
 
         this.state = {
             title: "",
@@ -306,6 +318,26 @@ class NewMessage extends React.Component<INewMessageProps, formState> {
             this.masterAdminUpns = response.data.masterAdminUpns; //get the array of master admins
             this.imageUploadBlobStorage = response.data.imageUploadBlobStorage; //get the value indicating if the image to blob storage option is enabled
 
+            // Feature flags: treat anything other than an explicit `false` as enabled, so that an
+            // older backend that doesn't yet return these fields (or a value of `undefined`) keeps
+            // every audience option and the export report visible, matching the legacy behavior.
+            this.enableSendToTeams = response.data.enableSendToTeams !== false;
+            this.enableSendToRosters = response.data.enableSendToRosters !== false;
+            this.enableSendToAllUsers = response.data.enableSendToAllUsers !== false;
+            this.enableSendToGroups = response.data.enableSendToGroups !== false;
+            this.enableSendToCsv = response.data.enableSendToCsv !== false;
+        }
+    }
+
+    // returns true if the given audience option (by RadioGroup item "name") is enabled by configuration
+    private isAudienceOptionEnabled = (name: string) => {
+        switch (name) {
+            case "teams": return this.enableSendToTeams;
+            case "rosters": return this.enableSendToRosters;
+            case "allUsers": return this.enableSendToAllUsers;
+            case "groups": return this.enableSendToGroups;
+            case "csv": return this.enableSendToCsv;
+            default: return true;
         }
     }
 
@@ -968,7 +1000,7 @@ class NewMessage extends React.Component<INewMessageProps, formState> {
                                                         )
                                                     },
                                                 }
-                                            ]}
+                                            ].filter(item => this.isAudienceOptionEnabled(item.name))}
                                         >
                                         </RadioGroup>
 

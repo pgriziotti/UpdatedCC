@@ -11,15 +11,18 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Controllers
     using System.Threading.Tasks;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Options;
     using Microsoft.Teams.Apps.CompanyCommunicator.Authentication;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Repositories.ExportData;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Repositories.SentNotificationData;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Repositories.TeamData;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Repositories.UserData;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Services;
+    using Microsoft.Teams.Apps.CompanyCommunicator.Common.Services.CommonBot;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Services.MessageQueues.ExportQueue;
     using Microsoft.Teams.Apps.CompanyCommunicator.Common.Services.Teams;
     using Microsoft.Teams.Apps.CompanyCommunicator.Models;
+
 
     /// <summary>
     /// Coontroller for exporting notification.
@@ -35,6 +38,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Controllers
         private readonly ITeamMembersService memberService;
         private readonly ITeamDataRepository teamDataRepository;
         private readonly IAppSettingsService appSettingsService;
+        private readonly BotOptions botOptions;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ExportController"/> class.
@@ -46,6 +50,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Controllers
         /// <param name="memberService">Teams member service.</param>
         /// <param name="teamDataRepository">Team data reporsitory.</param>
         /// <param name="appSettingsService">App Settings service.</param>
+        /// <param name="botOptions">Bot options, used to check whether the Export detailed results feature is enabled.</param>
         public ExportController(
             ISentNotificationDataRepository sentNotificationDataRepository,
             IExportDataRepository exportDataRepository,
@@ -53,7 +58,8 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Controllers
             IExportQueue exportQueue,
             ITeamMembersService memberService,
             ITeamDataRepository teamDataRepository,
-            IAppSettingsService appSettingsService)
+            IAppSettingsService appSettingsService,
+            IOptions<BotOptions> botOptions)
         {
             this.sentNotificationDataRepository = sentNotificationDataRepository ?? throw new ArgumentNullException(nameof(sentNotificationDataRepository));
             this.exportDataRepository = exportDataRepository ?? throw new ArgumentNullException(nameof(exportDataRepository));
@@ -62,6 +68,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Controllers
             this.memberService = memberService ?? throw new ArgumentNullException(nameof(memberService));
             this.teamDataRepository = teamDataRepository ?? throw new ArgumentNullException(nameof(teamDataRepository));
             this.appSettingsService = appSettingsService ?? throw new ArgumentNullException(nameof(appSettingsService));
+            this.botOptions = botOptions?.Value ?? throw new ArgumentNullException(nameof(botOptions));
         }
 
         /// <summary>
@@ -73,6 +80,11 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Controllers
         public async Task<IActionResult> ExportNotificationAsync(
             [FromBody] ExportRequest exportRequest)
         {
+            if (!this.botOptions.EnableExportReport)
+            {
+                return this.Forbid();
+            }
+
             if (exportRequest == null)
             {
                 throw new ArgumentNullException(nameof(exportRequest));

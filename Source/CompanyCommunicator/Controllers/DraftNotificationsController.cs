@@ -99,7 +99,15 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Controllers
                 throw new ArgumentNullException(nameof(notification));
             }
 
-            if (!notification.Validate(this.localizer, out string errorMessage, this.userAppOptions.MaxNumberOfTeams))
+            if (!notification.Validate(
+                this.localizer,
+                out string errorMessage,
+                this.userAppOptions.MaxNumberOfTeams,
+                this.userAppOptions.EnableSendToTeams,
+                this.userAppOptions.EnableSendToRosters,
+                this.userAppOptions.EnableSendToAllUsers,
+                this.userAppOptions.EnableSendToGroups,
+                this.userAppOptions.EnableSendToCsv))
             {
                 return this.BadRequest(errorMessage);
             }
@@ -216,7 +224,15 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Controllers
                 return this.Forbid();
             }
 
-            if (!notification.Validate(this.localizer, out string errorMessage, this.userAppOptions.MaxNumberOfTeams))
+            if (!notification.Validate(
+                this.localizer,
+                out string errorMessage,
+                this.userAppOptions.MaxNumberOfTeams,
+                this.userAppOptions.EnableSendToTeams,
+                this.userAppOptions.EnableSendToRosters,
+                this.userAppOptions.EnableSendToAllUsers,
+                this.userAppOptions.EnableSendToGroups,
+                this.userAppOptions.EnableSendToCsv))
             {
                 return this.BadRequest(errorMessage);
             }

@@ -50,6 +50,12 @@ namespace Microsoft.Teams.Apps.DIConnect.Controllers
                 MasterAdminUpns = masterAdminUpns,
                 ImageUploadBlobStorage = imageUploadBlobStorage,
                 DisableReadTracking = disableReadTracking,
+                EnableSendToTeams = this.botOptions.EnableSendToTeams,
+                EnableSendToRosters = this.botOptions.EnableSendToRosters,
+                EnableSendToAllUsers = this.botOptions.EnableSendToAllUsers,
+                EnableSendToGroups = this.botOptions.EnableSendToGroups,
+                EnableSendToCsv = this.botOptions.EnableSendToCsv,
+                EnableExportReport = this.botOptions.EnableExportReport,
             };
 
             return this.Ok(response);

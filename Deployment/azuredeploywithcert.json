@@ -68,6 +68,48 @@
         "description": "If proactive app installation should be enabled."
       }
     },
+    "EnableSendToTeams": {
+      "defaultValue": true,
+      "type": "bool",
+      "metadata": {
+        "description": "If false, hides and blocks the 'Send to the General channel of specific teams' audience option."
+      }
+    },
+    "EnableSendToRosters": {
+      "defaultValue": true,
+      "type": "bool",
+      "metadata": {
+        "description": "If false, hides and blocks the 'Send in chat to members of the following teams' audience option."
+      }
+    },
+    "EnableSendToAllUsers": {
+      "defaultValue": true,
+      "type": "bool",
+      "metadata": {
+        "description": "If false, hides and blocks the 'Send in chat to everyone' audience option."
+      }
+    },
+    "EnableSendToGroups": {
+      "defaultValue": true,
+      "type": "bool",
+      "metadata": {
+        "description": "If false, hides and blocks the 'Send in chat to members of M365/Distribution/Security groups' audience option."
+      }
+    },
+    "EnableSendToCsv": {
+      "defaultValue": true,
+      "type": "bool",
+      "metadata": {
+        "description": "If false, hides and blocks the 'Send in chat to a CSV list of users' audience option."
+      }
+    },
+    "EnableExportReport": {
+      "defaultValue": true,
+      "type": "bool",
+      "metadata": {
+        "description": "If false, hides and blocks the 'Export detailed results' feature."
+      }
+    },
     "objectId": {
       "type": "string",
       "metadata": {
@@ -636,7 +678,13 @@
             "KeyVault:Url": "[variables('keyVaultUrl')]",
             "DOTNET_ADD_GLOBAL_TOOLS_TO_PATH": "false",
             "REACT_APP_HEADERTEXT": "[parameters('headerText')]",
-            "REACT_APP_HEADERIMAGE": "[parameters('headerLogoUrl')]"
+            "REACT_APP_HEADERIMAGE": "[parameters('headerLogoUrl')]",
+            "EnableSendToTeams": "[parameters('EnableSendToTeams')]",
+            "EnableSendToRosters": "[parameters('EnableSendToRosters')]",
+            "EnableSendToAllUsers": "[parameters('EnableSendToAllUsers')]",
+            "EnableSendToGroups": "[parameters('EnableSendToGroups')]",
+            "EnableSendToCsv": "[parameters('EnableSendToCsv')]",
+            "EnableExportReport": "[parameters('EnableExportReport')]"
           }
         },
         {

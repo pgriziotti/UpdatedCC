@@ -73,8 +73,21 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Models
         /// <param name="localizer">The string localizer service.</param>
         /// <param name="errorMessage">It returns the error message found by the method to the callers.</param>
         /// <param name="maxSelectedTeamNum">The maximum number of supported teams that can receive a message.</param>
+        /// <param name="enableSendToTeams">Whether the "Send to the General channel of specific teams" audience option is enabled. Defaults to true.</param>
+        /// <param name="enableSendToRosters">Whether the "Send in chat to members of the following teams" audience option is enabled. Defaults to true.</param>
+        /// <param name="enableSendToAllUsers">Whether the "Send in chat to everyone" audience option is enabled. Defaults to true.</param>
+        /// <param name="enableSendToGroups">Whether the "Send in chat to members of groups" audience option is enabled. Defaults to true.</param>
+        /// <param name="enableSendToCsv">Whether the "Send in chat to a CSV list of users" audience option is enabled. Defaults to true.</param>
         /// <returns>A flag indicates if a draft notification is valid or not.</returns>
-        public bool Validate(IStringLocalizer<Strings> localizer, out string errorMessage, int maxSelectedTeamNum)
+        public bool Validate(
+            IStringLocalizer<Strings> localizer,
+            out string errorMessage,
+            int maxSelectedTeamNum,
+            bool enableSendToTeams = true,
+            bool enableSendToRosters = true,
+            bool enableSendToAllUsers = true,
+            bool enableSendToGroups = true,
+            bool enableSendToCsv = true)
         {
             var stringBuilder = new StringBuilder();
 
@@ -86,6 +99,11 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Models
                 stringBuilder.AppendLine();
             }
 
+            if (!enableSendToTeams && teams.Count > 0)
+            {
+                stringBuilder.AppendLine(localizer.GetString("AudienceTeamsDisabledError"));
+            }
+
             var rosters = this.Rosters.ToList();
             if (rosters.Count > maxSelectedTeamNum)
             {
@@ -94,12 +112,32 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Models
                 stringBuilder.AppendLine();
             }
 
+            if (!enableSendToRosters && rosters.Count > 0)
+            {
+                stringBuilder.AppendLine(localizer.GetString("AudienceRostersDisabledError"));
+            }
+
             var groups = this.Groups.ToList();
             if (groups.Count > maxSelectedTeamNum)
             {
                 var format = localizer.GetString("NumberOfGroupsExceededLimitWarningFormat");
                 stringBuilder.AppendFormat(format, groups.Count, maxSelectedTeamNum);
                 stringBuilder.AppendLine();
+            }
+
+            if (!enableSendToGroups && groups.Count > 0)
+            {
+                stringBuilder.AppendLine(localizer.GetString("AudienceGroupsDisabledError"));
+            }
+
+            if (!enableSendToAllUsers && this.AllUsers)
+            {
+                stringBuilder.AppendLine(localizer.GetString("AudienceAllUsersDisabledError"));
+            }
+
+            if (!enableSendToCsv && !string.IsNullOrWhiteSpace(this.CsvUsers))
+            {
+                stringBuilder.AppendLine(localizer.GetString("AudienceCsvDisabledError"));
             }
 
             errorMessage = stringBuilder.ToString();

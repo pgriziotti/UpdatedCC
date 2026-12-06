@@ -372,6 +372,66 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Test.Controllers
         }
 
         /// <summary>
+        /// Test case to verify CanDownload is true when EnableExportReport is enabled (default)
+        /// and there is no prior export in progress for this user/notification.
+        /// </summary>
+        /// <returns>A task that represents the work queued to execute.</returns>
+        [Fact]
+        public async Task GetNotification_EnableExportReportDefault_CanDownloadIsTrue()
+        {
+            // Arrange
+            var controller = this.GetControllerInstance();
+            string id = "invalidId";
+            var notificationDataEntity = this.GetNotification();
+            var groupList = new List<Group>() { new Group() };
+            this.notificationDataRepository.Setup(x => x.GetAsync(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(notificationDataEntity);
+            this.groupsService.Setup(x => x.GetByIdsAsync(It.IsAny<IEnumerable<string>>())).Returns(groupList.ToAsyncEnumerable());
+            this.exportDataRepository.Setup(x => x.GetAsync(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync((ExportDataEntity)null);
+            this.teamDataRepository.Setup(x => x.GetTeamNamesByIdsAsync(It.IsAny<IEnumerable<string>>())).ReturnsAsync(notificationDataEntity.Teams);
+
+            // Act
+            var result = await controller.GetSentNotificationByIdAsync(id);
+            var sentNotification = (SentNotification)((ObjectResult)result).Value;
+
+            // Assert
+            sentNotification.CanDownload.Should().BeTrue();
+        }
+
+        /// <summary>
+        /// Test case to verify CanDownload is false when EnableExportReport is disabled,
+        /// even when there is no prior export in progress for this user/notification.
+        /// </summary>
+        /// <returns>A task that represents the work queued to execute.</returns>
+        [Fact]
+        public async Task GetNotification_EnableExportReportFalse_CanDownloadIsFalse()
+        {
+            // Arrange
+            this.dataQueueMessageOptions.Setup(x => x.Value).Returns(new DataQueueMessageOptions() { ForceCompleteMessageDelayInSeconds = 100 });
+            this.userAppOptions.Setup(x => x.Value).Returns(new UserAppOptions() { ProactivelyInstallUserApp = true, UserAppExternalId = "externalId", EnableExportReport = false });
+            Mock<ILogger<SentNotificationsController>> log = new Mock<ILogger<SentNotificationsController>>();
+            this.loggerFactory.Setup(x => x.CreateLogger("SentNotificationsController")).Returns(log.Object);
+            var controller = new SentNotificationsController(this.notificationDataRepository.Object, this.sentNotificationDataRepository.Object, this.teamDataRepository.Object, this.prepareToSendQueue.Object, this.dataQueue.Object, this.dataQueueMessageOptions.Object, this.groupsService.Object, this.exportDataRepository.Object, this.appCatalogService.Object, this.appSettingsService.Object, this.userAppOptions.Object, this.httpClientFactory.Object, this.loggerFactory.Object);
+            var user = new ClaimsPrincipal(new ClaimsIdentity(new Claim[] { new Claim(Common.Constants.ClaimTypeUserId, "claimTypeUserId") }, "mock"));
+            controller.ControllerContext = new ControllerContext();
+            controller.ControllerContext.HttpContext = new DefaultHttpContext { User = user };
+
+            string id = "invalidId";
+            var notificationDataEntity = this.GetNotification();
+            var groupList = new List<Group>() { new Group() };
+            this.notificationDataRepository.Setup(x => x.GetAsync(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(notificationDataEntity);
+            this.groupsService.Setup(x => x.GetByIdsAsync(It.IsAny<IEnumerable<string>>())).Returns(groupList.ToAsyncEnumerable());
+            this.exportDataRepository.Setup(x => x.GetAsync(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync((ExportDataEntity)null);
+            this.teamDataRepository.Setup(x => x.GetTeamNamesByIdsAsync(It.IsAny<IEnumerable<string>>())).ReturnsAsync(notificationDataEntity.Teams);
+
+            // Act
+            var result = await controller.GetSentNotificationByIdAsync(id);
+            var sentNotification = (SentNotification)((ObjectResult)result).Value;
+
+            // Assert
+            sentNotification.CanDownload.Should().BeFalse();
+        }
+
+        /// <summary>
         /// Test case to pass valid parameter gives sataus code 200.
         /// </summary>
         /// <returns>A task that represents the work queued to execute.</returns>

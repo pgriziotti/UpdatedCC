@@ -226,6 +226,21 @@
   <data name="NumberOfGroupsExceededLimitWarningFormat" xml:space="preserve">
     <value>The notification has {0} groups as its recipients. It shouldn't exceed {1} groups.</value>
   </data>
+  <data name="AudienceTeamsDisabledError" xml:space="preserve">
+    <value>Sending to the General channel of Teams has been disabled by your administrator.</value>
+  </data>
+  <data name="AudienceRostersDisabledError" xml:space="preserve">
+    <value>Sending in chat to members of Teams has been disabled by your administrator.</value>
+  </data>
+  <data name="AudienceAllUsersDisabledError" xml:space="preserve">
+    <value>Sending in chat to everyone has been disabled by your administrator.</value>
+  </data>
+  <data name="AudienceGroupsDisabledError" xml:space="preserve">
+    <value>Sending in chat to groups has been disabled by your administrator.</value>
+  </data>
+  <data name="AudienceCsvDisabledError" xml:space="preserve">
+    <value>Sending in chat to a CSV list of users has been disabled by your administrator.</value>
+  </data>
   <data name="NumberOfRostersExceededLimitWarningFormat" xml:space="preserve">
     <value>The notification has {0} rosters as its recipients. It shouldn't exceed {1} rosters.</value>
   </data>
