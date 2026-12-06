@@ -357,3 +357,8 @@ ASALocalRun/
 # app files deploy.ps1 produces from them - both are environment-specific output, not source.
 Manifest/*.compiled.json
 Manifest/*.zip
+
+# New-TeamsManifestPackage.ps1 (the Teams manifest package wizard) writes its generated
+# packages under Deployment/GeneratedManifests/ by default - same reasoning as above:
+# environment-specific output containing real bot IDs/hostnames, never source.
+Deployment/GeneratedManifests/
