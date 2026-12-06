@@ -91,6 +91,22 @@
     "Value": "5b67af51-4a98-47e1-9d22-745069f51a13",
     "Description": "A GUID used to identify the role assignment. This is Default value."
   },
+  "keyVaultWebAppRoleNameGuid": {
+    "Value": "3b4f6a2b-3b7b-4e36-9c6b-6b7e2f6f5a11",
+    "Description": "A GUID used to identify the Key Vault Secrets User role assignment for the web app. This is Default value."
+  },
+  "keyVaultPrepFuncRoleNameGuid": {
+    "Value": "7a7d9f0e-6c3a-4a2a-8b3b-2e6a9c4d7b22",
+    "Description": "A GUID used to identify the Key Vault Secrets User role assignment for the prep function. This is Default value."
+  },
+  "keyVaultSendFuncRoleNameGuid": {
+    "Value": "1c2e8b4d-9a5f-4d6e-9b1a-5f3c7e8d2a33",
+    "Description": "A GUID used to identify the Key Vault Secrets User role assignment for the send function. This is Default value."
+  },
+  "keyVaultDataFuncRoleNameGuid": {
+    "Value": "9e5a3c1f-2d8b-4f7a-b6c4-8a1d5e9f3b44",
+    "Description": "A GUID used to identify the Key Vault Secrets User role assignment for the data function. This is Default value."
+  },
   "defaultCulture": {
     "Value": "en-US",
     "Description": "Default culture."
@@ -156,7 +172,7 @@
     "Description": "The header banner text."
   },
   "headerLogoUrl": {
-    "Value": "https://raw.githubusercontent.com/OfficeDev/microsoft-teams-company-communicator-app/main/Source/CompanyCommunicator/ClientApp/src/assets/Images/mslogo.png",
+    "Value": "https://raw.githubusercontent.com/pgriziotti/UpdatedCC/main/Source/CompanyCommunicator/ClientApp/src/assets/Images/mslogo.png",
     "Description": "The link to the logo for the app. It must resolve to a PNG file."
   },
   "companyName": {
