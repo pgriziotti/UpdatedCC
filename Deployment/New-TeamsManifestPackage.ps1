@@ -4,9 +4,14 @@
 # </copyright>
 #
 # Interactive wizard that generates a ready-to-upload Teams app manifest package
-# (a .zip containing manifest.json + color/outline icons) from one of this repo's
-# manifest templates (Manifest/manifest_users.json or Manifest/manifest_authors.json),
-# or any other manifest JSON file you point it at.
+# (a .zip containing manifest.json + color/outline icons) from the manifest templates
+# in this repo (Manifest/manifest_users.json or Manifest/manifest_authors.json) or any
+# other manifest JSON file you point it at.
+#
+# Source files (manifest + icons) default to being downloaded directly from the
+# pgriziotti/UpdatedCC GitHub repository (main branch) - so this script works standalone,
+# from any folder, even without a local clone of the repo. A file-picker alternative is
+# also offered at every step for working from a local copy instead.
 #
 # This follows the exact same mechanics as the GenerateAppManifestPackage function in
 # deploy.ps1 (placeholder substitution using <<fieldName>> tokens, Compress-Archive with
@@ -76,6 +81,42 @@ function ReadYesNo {
     return $response.Trim().ToLower().StartsWith("y")
 }
 
+$GitHubRawBaseUrl = "https://raw.githubusercontent.com/pgriziotti/UpdatedCC/main"
+
+function Get-OpenFileDialogPath {
+    param(
+        [Parameter(Mandatory = $true)][string]$Title,
+        [Parameter(Mandatory = $false)][string]$Filter = "All files (*.*)|*.*"
+    )
+    Add-Type -AssemblyName System.Windows.Forms | Out-Null
+    $dialog = New-Object System.Windows.Forms.OpenFileDialog
+    $dialog.Title = $Title
+    $dialog.Filter = $Filter
+    $dialog.Multiselect = $false
+    $result = $dialog.ShowDialog()
+    if ($result -eq [System.Windows.Forms.DialogResult]::OK) {
+        return $dialog.FileName
+    }
+    return $null
+}
+
+function Get-TemplateFromGitHub {
+    param(
+        [Parameter(Mandatory = $true)][string]$RelativePath,
+        [Parameter(Mandatory = $true)][string]$LocalCacheName
+    )
+    $url = "$GitHubRawBaseUrl/$RelativePath"
+    $destination = Join-Path ([System.IO.Path]::GetTempPath()) "cc-manifest-wizard-cache\$LocalCacheName"
+    $destinationDir = Split-Path -Parent $destination
+    if (!(Test-Path $destinationDir)) {
+        New-Item -ItemType Directory -Path $destinationDir -Force | Out-Null
+    }
+    WriteI -message "Downloading $url ..."
+    Invoke-WebRequest -Uri $url -OutFile $destination -UseBasicParsing
+    WriteS -message "Downloaded to $destination"
+    return $destination
+}
+
 # ---------------------------------------------------------------------------
 # Banner
 # ---------------------------------------------------------------------------
@@ -89,36 +130,57 @@ WriteI -message "template, filling in the <<placeholder>> values and bundling th
 WriteI -message "It does not touch your Azure resources or any files under source control.`n"
 
 $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$repoManifestFolder = Join-Path (Split-Path -Parent $scriptRoot) "Manifest"
 
 # ---------------------------------------------------------------------------
 # Step 1: pick the source manifest JSON
 # ---------------------------------------------------------------------------
-WriteTitle -message "Step 1 of 6 - Source manifest"
-
-$usersTemplate = Join-Path $repoManifestFolder "manifest_users.json"
-$authorsTemplate = Join-Path $repoManifestFolder "manifest_authors.json"
+WriteTitle -message "Step 1 of 7 - Source manifest"
 
 WriteI -message "Which manifest do you want to build a package from?"
-WriteI -message "  1) User (notification) bot  - $usersTemplate"
-WriteI -message "  2) Author bot                - $authorsTemplate"
-WriteI -message "  3) A different JSON file (enter your own path)"
+WriteI -message "  1) User (notification) bot  - download the current template from GitHub (recommended)"
+WriteI -message "  2) Author bot                - download the current template from GitHub (recommended)"
+WriteI -message "  3) Browse for a local file... (opens a file picker window)"
+WriteI -message "  4) A different path or URL (type it in manually)"
 
-$sourceChoice = ReadWithDefault -Prompt "Enter 1, 2, or 3" -Default "1" -Validate { param($v) $v -in @("1", "2", "3") } -ValidationMessage "Please enter 1, 2, or 3."
+$sourceChoice = ReadWithDefault -Prompt "Enter 1, 2, 3, or 4" -Default "1" -Validate { param($v) $v -in @("1", "2", "3", "4") } -ValidationMessage "Please enter 1, 2, 3, or 4."
 
 switch ($sourceChoice) {
-    "1" { $sourceManifestPath = $usersTemplate; $manifestTypeLabel = "users" }
-    "2" { $sourceManifestPath = $authorsTemplate; $manifestTypeLabel = "authors" }
+    "1" {
+        $sourceManifestPath = Get-TemplateFromGitHub -RelativePath "Manifest/manifest_users.json" -LocalCacheName "manifest_users.json"
+        $manifestTypeLabel = "users"
+    }
+    "2" {
+        $sourceManifestPath = Get-TemplateFromGitHub -RelativePath "Manifest/manifest_authors.json" -LocalCacheName "manifest_authors.json"
+        $manifestTypeLabel = "authors"
+    }
     "3" {
-        $sourceManifestPath = ReadWithDefault -Prompt "Full path to the source manifest JSON file" -Validate {
-            param($v) -not [string]::IsNullOrWhiteSpace($v) -and (Test-Path $v)
-        } -ValidationMessage "File not found. Enter a valid path to a .json file."
+        WriteI -message "Opening the file picker window..."
+        $picked = Get-OpenFileDialogPath -Title "Select the source manifest JSON file" -Filter "JSON files (*.json)|*.json|All files (*.*)|*.*"
+        if ([string]::IsNullOrWhiteSpace($picked)) {
+            WriteE -message "ERROR: No file was selected. Re-run the wizard and either pick a file or choose a different option."
+            exit 1
+        }
+        $sourceManifestPath = $picked
+        $manifestTypeLabel = "custom"
+    }
+    "4" {
+        $sourceManifestPath = ReadWithDefault -Prompt "Full path or URL to the source manifest JSON file" -Validate {
+            param($v) -not [string]::IsNullOrWhiteSpace($v) -and ($v -match '^https?://' -or (Test-Path $v))
+        } -ValidationMessage "File not found. Enter a valid local path, or a http(s):// URL."
+        if ($sourceManifestPath -match '^https?://') {
+            $downloaded = Join-Path ([System.IO.Path]::GetTempPath()) "cc-manifest-wizard-cache\custom-manifest.json"
+            $downloadedDir = Split-Path -Parent $downloaded
+            if (!(Test-Path $downloadedDir)) { New-Item -ItemType Directory -Path $downloadedDir -Force | Out-Null }
+            WriteI -message "Downloading $sourceManifestPath ..."
+            Invoke-WebRequest -Uri $sourceManifestPath -OutFile $downloaded -UseBasicParsing
+            $sourceManifestPath = $downloaded
+        }
         $manifestTypeLabel = "custom"
     }
 }
 
 if (!(Test-Path $sourceManifestPath)) {
-    WriteE -message "ERROR: '$sourceManifestPath' does not exist. Make sure you're running this from a full clone of the repo, or point Step 1 at a valid file."
+    WriteE -message "ERROR: '$sourceManifestPath' does not exist or could not be retrieved."
     exit 1
 }
 
@@ -133,26 +195,58 @@ catch {
 
 WriteS -message "Using source manifest: $sourceManifestPath"
 
+
 # ---------------------------------------------------------------------------
 # Step 2: icons
 # ---------------------------------------------------------------------------
-WriteTitle -message "Step 2 of 6 - Icons"
+WriteTitle -message "Step 2 of 7 - Icons"
 
 $manifestColorIconName = if ($sourceManifestObject.icons.color) { $sourceManifestObject.icons.color } else { "color.png" }
 $manifestOutlineIconName = if ($sourceManifestObject.icons.outline) { $sourceManifestObject.icons.outline } else { "outline.png" }
 
-$defaultColorIcon = Join-Path $repoManifestFolder "color.png"
-$defaultOutlineIcon = Join-Path $repoManifestFolder "outline.png"
-
 WriteI -message "The manifest references icon files named '$manifestColorIconName' (color, 192x192) and '$manifestOutlineIconName' (outline, 32x32, transparent)."
 
-$colorIconPath = ReadWithDefault -Prompt "Path to the COLOR icon PNG" -Default $defaultColorIcon -Validate {
-    param($v) (Test-Path $v) -and ($v -like "*.png")
-} -ValidationMessage "File not found or not a .png. Enter a valid path."
+function Get-IconPath {
+    param(
+        [Parameter(Mandatory = $true)][string]$IconLabel,
+        [Parameter(Mandatory = $true)][string]$GitHubRelativePath,
+        [Parameter(Mandatory = $true)][string]$CacheName
+    )
+    WriteI -message "`n$IconLabel icon:"
+    WriteI -message "  1) Download the current icon from GitHub (recommended)"
+    WriteI -message "  2) Browse for a local file... (opens a file picker window)"
+    WriteI -message "  3) A different path or URL (type it in manually)"
+    $choice = ReadWithDefault -Prompt "Enter 1, 2, or 3" -Default "1" -Validate { param($v) $v -in @("1", "2", "3") } -ValidationMessage "Please enter 1, 2, or 3."
+    switch ($choice) {
+        "1" { return Get-TemplateFromGitHub -RelativePath $GitHubRelativePath -LocalCacheName $CacheName }
+        "2" {
+            $picked = Get-OpenFileDialogPath -Title "Select the $IconLabel icon PNG" -Filter "PNG images (*.png)|*.png|All files (*.*)|*.*"
+            if ([string]::IsNullOrWhiteSpace($picked)) {
+                WriteE -message "ERROR: No file was selected."
+                exit 1
+            }
+            return $picked
+        }
+        "3" {
+            $value = ReadWithDefault -Prompt "Full path or URL to the $IconLabel icon PNG" -Validate {
+                param($v) -not [string]::IsNullOrWhiteSpace($v) -and ($v -match '^https?://' -or ((Test-Path $v) -and ($v -like "*.png")))
+            } -ValidationMessage "File not found or not a .png. Enter a valid local path, or a http(s):// URL."
+            if ($value -match '^https?://') {
+                $downloaded = Join-Path ([System.IO.Path]::GetTempPath()) "cc-manifest-wizard-cache\$CacheName"
+                $downloadedDir = Split-Path -Parent $downloaded
+                if (!(Test-Path $downloadedDir)) { New-Item -ItemType Directory -Path $downloadedDir -Force | Out-Null }
+                WriteI -message "Downloading $value ..."
+                Invoke-WebRequest -Uri $value -OutFile $downloaded -UseBasicParsing
+                return $downloaded
+            }
+            return $value
+        }
+    }
+}
 
-$outlineIconPath = ReadWithDefault -Prompt "Path to the OUTLINE icon PNG" -Default $defaultOutlineIcon -Validate {
-    param($v) (Test-Path $v) -and ($v -like "*.png")
-} -ValidationMessage "File not found or not a .png. Enter a valid path."
+$colorIconPath = Get-IconPath -IconLabel "COLOR" -GitHubRelativePath "Manifest/color.png" -CacheName "color.png"
+$outlineIconPath = Get-IconPath -IconLabel "OUTLINE" -GitHubRelativePath "Manifest/outline.png" -CacheName "outline.png"
+
 
 WriteS -message "Icons OK."
 
@@ -160,7 +254,7 @@ WriteS -message "Icons OK."
 # Step 3: placeholder values (auto-detected from the manifest - not hardcoded,
 # so this keeps working even if a future manifest adds/removes placeholders)
 # ---------------------------------------------------------------------------
-WriteTitle -message "Step 3 of 6 - Placeholder values"
+WriteTitle -message "Step 3 of 7 - Placeholder values"
 
 $placeholderMatches = [regex]::Matches($sourceManifestRaw, '<<([a-zA-Z0-9_]+)>>')
 $placeholderNames = $placeholderMatches | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
@@ -216,9 +310,41 @@ foreach ($name in $placeholderNames) {
 WriteS -message "`nAll placeholder values collected."
 
 # ---------------------------------------------------------------------------
-# Step 4: optional advanced overrides (app id / version)
+# Step 4: Teams app name (name.short / name.full) - this is what end users see
+# in the Teams app catalog and app bar, so every customer deployment should be
+# able to brand it (e.g. "Contoso Communicator"), not just reuse the repo's
+# default "Company Communicator" name baked into the template JSON.
 # ---------------------------------------------------------------------------
-WriteTitle -message "Step 4 of 6 - Advanced options (optional)"
+WriteTitle -message "Step 4 of 7 - Teams app name"
+
+$currentNameShort = $sourceManifestObject.name.short
+$currentNameFull = if ($sourceManifestObject.name.full) { $sourceManifestObject.name.full } else { $currentNameShort }
+
+WriteI -message "This is the app name end users will see in Teams (app bar, app catalog, etc.)."
+WriteI -message "Current short name : $currentNameShort"
+WriteI -message "Current full name  : $currentNameFull"
+$changeName = ReadYesNo -Prompt "Do you want to customize the app name for this deployment?" -DefaultYes $true
+
+if ($changeName) {
+    $newNameShort = ReadWithDefault -Prompt "Short name (shown in the Teams app bar - max 30 characters)" -Default $currentNameShort -Validate {
+        param($v) (-not [string]::IsNullOrWhiteSpace($v)) -and ($v.Length -le 30)
+    } -ValidationMessage "Short name cannot be empty and must be 30 characters or fewer."
+
+    $newNameFull = ReadWithDefault -Prompt "Full name (shown in the Teams app catalog/details - max 100 characters)" -Default $newNameShort -Validate {
+        param($v) (-not [string]::IsNullOrWhiteSpace($v)) -and ($v.Length -le 100)
+    } -ValidationMessage "Full name cannot be empty and must be 100 characters or fewer."
+}
+else {
+    $newNameShort = $currentNameShort
+    $newNameFull = $currentNameFull
+}
+
+WriteS -message "App name OK."
+
+# ---------------------------------------------------------------------------
+# Step 5: optional advanced overrides (app id / version)
+# ---------------------------------------------------------------------------
+WriteTitle -message "Step 5 of 7 - Advanced options (optional)"
 
 $currentId = $sourceManifestObject.id
 $currentVersion = $sourceManifestObject.version
@@ -264,9 +390,9 @@ else {
 }
 
 # ---------------------------------------------------------------------------
-# Step 5: output location
+# Step 6: output location
 # ---------------------------------------------------------------------------
-WriteTitle -message "Step 5 of 6 - Output location"
+WriteTitle -message "Step 6 of 7 - Output location"
 
 $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $defaultOutputFolder = Join-Path $scriptRoot "GeneratedManifests"
@@ -288,9 +414,9 @@ if (!(Test-Path $outputFolder)) {
 $destinationZipPath = Join-Path $outputFolder $zipFileName
 
 # ---------------------------------------------------------------------------
-# Step 6: build the package
+# Step 7: build the package
 # ---------------------------------------------------------------------------
-WriteTitle -message "Step 6 of 6 - Building package"
+WriteTitle -message "Step 7 of 7 - Building package"
 
 $workingFolder = Join-Path ([System.IO.Path]::GetTempPath()) "cc-manifest-wizard-$timestamp"
 New-Item -ItemType Directory -Path $workingFolder -Force | Out-Null
@@ -304,11 +430,13 @@ try {
         $manifestContent = $manifestContent.Replace("<<$($entry.Name)>>", $entry.Value)
     }
 
-    # Apply id/version overrides structurally (safer than text-replace for values that
-    # could otherwise coincidentally match elsewhere in the file).
+    # Apply id/version/name overrides structurally (safer than text-replace for values
+    # that could otherwise coincidentally match elsewhere in the file).
     $manifestObject = $manifestContent | ConvertFrom-Json
     $manifestObject.id = $newId
     $manifestObject.version = $newVersion
+    $manifestObject.name.short = $newNameShort
+    $manifestObject.name.full = $newNameFull
     $finalManifestJson = $manifestObject | ConvertTo-Json -Depth 20
 
     # Final safety check: no placeholder tokens should remain.
@@ -341,6 +469,8 @@ try {
     WriteI -message "  Source manifest : $sourceManifestPath"
     WriteI -message "  App id          : $newId$(if ($newId -ne $currentId) { ' (changed)' })"
     WriteI -message "  Version         : $newVersion$(if ($newVersion -ne $currentVersion) { ' (changed)' })"
+    WriteI -message "  App name short  : $newNameShort$(if ($newNameShort -ne $currentNameShort) { ' (changed)' })"
+    WriteI -message "  App name full   : $newNameFull$(if ($newNameFull -ne $currentNameFull) { ' (changed)' })"
     foreach ($entry in $placeholderValues.GetEnumerator()) {
         WriteI -message "  $($entry.Name) = $($entry.Value)"
     }
