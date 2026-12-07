@@ -34,7 +34,7 @@ When you're ready to try out Company Communicator, or to use it in your own orga
 * [Deployment guide](https://github.com/pgriziotti/UpdatedCC/wiki/Deployment-guide).
     * **Recommended for experts.** Manual, step-by-step ARM deployment with client secrets — full control over every step, including the cross-tenant scenario `deploy.ps1` can't automate (see [Single-tenant requirement](https://github.com/pgriziotti/UpdatedCC/wiki/Single-tenant-requirement)).
 * [Deployment guide certificate](https://github.com/pgriziotti/UpdatedCC/wiki/Deployment-guide-certificate).
-    * Manual deployment option with certificates.
+    * Manual deployment option with certificates. ⚠️ Untested end-to-end in this fork's 6.0 modernization — community validation/feedback welcome (the other two guides above have both been tested live).
 
 ## Upgrading from an older version
 
