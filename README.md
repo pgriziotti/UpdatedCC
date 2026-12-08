@@ -2,7 +2,7 @@
 
 ![Company Communicator Reloaded](https://raw.githubusercontent.com/wiki/pgriziotti/company-communicator-reloaded/images/company-communicator-reloaded-banner.png)
 
-| [Documentation / Wiki](https://github.com/pgriziotti/company-communicator-reloaded/wiki) | [Deployment guide (PowerShell, recommended)](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide-powershell) | [Deployment guide (ARM, recommended for experts)](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide) | [Architecture](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Solution-overview) | [What changed in 6.0](https://github.com/pgriziotti/company-communicator-reloaded/wiki/What-changed-in-6.0) |
+| [Documentation / Wiki](https://github.com/pgriziotti/company-communicator-reloaded/wiki) | [Deployment guide (ARM, recommended)](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide) | [Deployment guide (PowerShell)](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide-powershell) | [Architecture](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Solution-overview) | [What changed in 6.0](https://github.com/pgriziotti/company-communicator-reloaded/wiki/What-changed-in-6.0) |
 | ---- | ---- | ---- | ---- | ---- |
 
 Company Communicator is a custom Teams app that enables corporate teams to create and send messages intended for multiple teams or large number of employees over chat allowing organization to reach employees right where they collaborate. Use this template for multiple scenarios, such as new initiative announcements, employee onboarding, modern learning and development, or organization-wide broadcasts. 
@@ -31,10 +31,10 @@ See the full breakdown in **[Key features](https://github.com/pgriziotti/company
 Begin with the [Solution overview](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Solution-overview) to read about what the app does and how it works.
 
 When you're ready to try out Company Communicator, or to use it in your own organization, you can choose to follow one of the below guides.
-* [Deployment guide powershell](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide-powershell).
-    * **Recommended.** The entire set-up is done by the PowerShell script, including in-place upgrades of an existing installation.
 * [Deployment guide](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide).
-    * **Recommended for experts.** Manual, step-by-step ARM deployment with client secrets — full control over every step, including the cross-tenant scenario `deploy.ps1` can't automate (see [Single-tenant requirement](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Single-tenant-requirement)).
+    * **Recommended.** Manual, step-by-step ARM deployment — full control over every step, validated end-to-end for both fresh installs and in-place migrations (see [Manual in-place migration to 6.0](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Manual-migration-to-6.0)), including the cross-tenant scenario `deploy.ps1` can't automate (see [Single-tenant requirement](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Single-tenant-requirement)).
+* [Deployment guide powershell](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide-powershell).
+    * The entire set-up is automated by the PowerShell script, including in-place upgrades of an existing installation (`-isUpgrade`, not yet validated against a genuinely independent old environment — see [Upgrading from an older version](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Upgrade-path)).
 * [Deployment guide certificate](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide-certificate).
     * Manual deployment option with certificates. ⚠️ Untested end-to-end in this fork's 6.0 modernization — community validation/feedback welcome (the other two guides above have both been tested live).
 
