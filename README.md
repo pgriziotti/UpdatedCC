@@ -9,7 +9,7 @@ Company Communicator is a custom Teams app that enables corporate teams to creat
 
 The app provides an easy interface for designated users to create, preview, collaborate and send messages. It's also a foundation for building custom targeted communication capabilities, such as custom telemetry on how many users acknowledged or interacted with a message.
 
-![Company Communicator compose message screen](https://github.com/OfficeDev/microsoft-teams-company-communicator-app/wiki/images/CompanyCommunicatorCompose.png)
+![Company Communicator compose message screen](https://raw.githubusercontent.com/wiki/pgriziotti/company-communicator-reloaded/images/company-communicator-reloaded-compose.png)
 
 > **This fork (`pgriziotti/company-communicator-reloaded`)** picks up Company Communicator from [Cristiano Gomes' community fork](https://github.com/cristianoag/microsoft-teams-apps-company-communicator) (v5.31) and carries it onto a fully modernized, currently-supported Azure/.NET foundation — **.NET 8, Azure Functions isolated worker model, Managed Identity-first storage/Service Bus access, Graph SDK v5, Bot Builder 4.22.9, TeamsJS v2** — plus roughly 20 concrete bug fixes found along the way. Full technical changelog: **[What changed in 6.0](https://github.com/pgriziotti/company-communicator-reloaded/wiki/What-changed-in-6.0)**.
 
