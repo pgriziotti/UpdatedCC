@@ -44,9 +44,7 @@ If you have an existing Company Communicator installation on the older .NET 6/in
 
 ## Feedback
 
-Thoughts? Questions? Ideas? Share them with us [here](https://aka.ms/M365CCFeedback)
-
-Please report bugs and other code issues [here](https://github.com/OfficeDev/microsoft-teams-company-communicator-app/issues/new).
+Thoughts? Questions? Ideas? Found a bug? Open an [issue on this repo](https://github.com/pgriziotti/company-communicator-reloaded/issues/new).
 
 ## Legal notice
 
