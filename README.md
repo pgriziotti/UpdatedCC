@@ -1,6 +1,6 @@
 # Company Communicator App Template — 6.0 (Modernized Edition)
 
-| [Documentation / Wiki](https://github.com/pgriziotti/UpdatedCC/wiki) | [Deployment guide (PowerShell, recommended)](https://github.com/pgriziotti/UpdatedCC/wiki/Deployment-guide-powershell) | [Deployment guide (ARM, recommended for experts)](https://github.com/pgriziotti/UpdatedCC/wiki/Deployment-guide) | [Architecture](https://github.com/pgriziotti/UpdatedCC/wiki/Solution-overview) | [What changed in 6.0](https://github.com/pgriziotti/UpdatedCC/wiki/What-changed-in-6.0) |
+| [Documentation / Wiki](https://github.com/pgriziotti/company-communicator-reloaded/wiki) | [Deployment guide (PowerShell, recommended)](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide-powershell) | [Deployment guide (ARM, recommended for experts)](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide) | [Architecture](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Solution-overview) | [What changed in 6.0](https://github.com/pgriziotti/company-communicator-reloaded/wiki/What-changed-in-6.0) |
 | ---- | ---- | ---- | ---- | ---- |
 
 Company Communicator is a custom Teams app that enables corporate teams to create and send messages intended for multiple teams or large number of employees over chat allowing organization to reach employees right where they collaborate. Use this template for multiple scenarios, such as new initiative announcements, employee onboarding, modern learning and development, or organization-wide broadcasts. 
@@ -9,36 +9,36 @@ The app provides an easy interface for designated users to create, preview, coll
 
 ![Company Communicator compose message screen](https://github.com/OfficeDev/microsoft-teams-company-communicator-app/wiki/images/CompanyCommunicatorCompose.png)
 
-> **This fork (`pgriziotti/UpdatedCC`)** picks up Company Communicator from [Cristiano Gomes' community fork](https://github.com/cristianoag/microsoft-teams-apps-company-communicator) (v5.31) and carries it onto a fully modernized, currently-supported Azure/.NET foundation — **.NET 8, Azure Functions isolated worker model, Managed Identity-first storage/Service Bus access, Graph SDK v5, Bot Builder 4.22.9, TeamsJS v2** — plus roughly 20 concrete bug fixes found along the way. Full technical changelog: **[What changed in 6.0](https://github.com/pgriziotti/UpdatedCC/wiki/What-changed-in-6.0)**.
+> **This fork (`pgriziotti/company-communicator-reloaded`)** picks up Company Communicator from [Cristiano Gomes' community fork](https://github.com/cristianoag/microsoft-teams-apps-company-communicator) (v5.31) and carries it onto a fully modernized, currently-supported Azure/.NET foundation — **.NET 8, Azure Functions isolated worker model, Managed Identity-first storage/Service Bus access, Graph SDK v5, Bot Builder 4.22.9, TeamsJS v2** — plus roughly 20 concrete bug fixes found along the way. Full technical changelog: **[What changed in 6.0](https://github.com/pgriziotti/company-communicator-reloaded/wiki/What-changed-in-6.0)**.
 
-> ⚠️ **Breaking change in 6.0 — single-tenant requirement.** Every Azure AD app registration this app uses must now be single-tenant, with matching single-tenant Bot Service resources (Azure Bot Service no longer supports creating multitenant bots). Most installations need zero changes to upgrade; a few specific setups (existing multitenant app registrations, or an Azure subscription in a different tenant than your Microsoft 365 tenant) need a documented pre-deployment step. **Read [Single-tenant requirement](https://github.com/pgriziotti/UpdatedCC/wiki/Single-tenant-requirement) before deploying or upgrading.**
+> ⚠️ **Breaking change in 6.0 — single-tenant requirement.** Every Azure AD app registration this app uses must now be single-tenant, with matching single-tenant Bot Service resources (Azure Bot Service no longer supports creating multitenant bots). Most installations need zero changes to upgrade; a few specific setups (existing multitenant app registrations, or an Azure subscription in a different tenant than your Microsoft 365 tenant) need a documented pre-deployment step. **Read [Single-tenant requirement](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Single-tenant-requirement) before deploying or upgrading.**
 
 ## Key features
 
 * **Message creation:** Easily create messages by using a team tab where team members who are permissioned can collaborate and create messages.
 * **Audience selection:** Pick from five options to target audience. Send to general channel of selected teams, send in 1:1 chat to members of selected teams, send to all users who have the app installed, send to M365 groups, distribution lists or security groups, or send to a list of users uploaded from a text/CSV file.
-* **Selective feature flags (new in 6.0):** Administrators can independently disable any of the five audience-targeting options or the delivery-report export per deployment, with everything enabled by default for full backward compatibility. See [New features in 6.0](https://github.com/pgriziotti/UpdatedCC/wiki/New-features-in-6.0).
+* **Selective feature flags (new in 6.0):** Administrators can independently disable any of the five audience-targeting options or the delivery-report export per deployment, with everything enabled by default for full backward compatibility. See [New features in 6.0](https://github.com/pgriziotti/company-communicator-reloaded/wiki/New-features-in-6.0).
 * **Message metrics:** Export messages delivery report, including read status, button-click tracking, and reactions.
 * **Localization:** Supports multiple locales, including Italian (added in 6.0).
 * **Feedback:** Submit your feedback to the product team.
 
-See the full breakdown in **[Key features](https://github.com/pgriziotti/UpdatedCC/wiki/Key-features)**.
+See the full breakdown in **[Key features](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Key-features)**.
 
 ## Get started
 
-Begin with the [Solution overview](https://github.com/pgriziotti/UpdatedCC/wiki/Solution-overview) to read about what the app does and how it works.
+Begin with the [Solution overview](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Solution-overview) to read about what the app does and how it works.
 
 When you're ready to try out Company Communicator, or to use it in your own organization, you can choose to follow one of the below guides.
-* [Deployment guide powershell](https://github.com/pgriziotti/UpdatedCC/wiki/Deployment-guide-powershell).
+* [Deployment guide powershell](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide-powershell).
     * **Recommended.** The entire set-up is done by the PowerShell script, including in-place upgrades of an existing installation.
-* [Deployment guide](https://github.com/pgriziotti/UpdatedCC/wiki/Deployment-guide).
-    * **Recommended for experts.** Manual, step-by-step ARM deployment with client secrets — full control over every step, including the cross-tenant scenario `deploy.ps1` can't automate (see [Single-tenant requirement](https://github.com/pgriziotti/UpdatedCC/wiki/Single-tenant-requirement)).
-* [Deployment guide certificate](https://github.com/pgriziotti/UpdatedCC/wiki/Deployment-guide-certificate).
+* [Deployment guide](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide).
+    * **Recommended for experts.** Manual, step-by-step ARM deployment with client secrets — full control over every step, including the cross-tenant scenario `deploy.ps1` can't automate (see [Single-tenant requirement](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Single-tenant-requirement)).
+* [Deployment guide certificate](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide-certificate).
     * Manual deployment option with certificates. ⚠️ Untested end-to-end in this fork's 6.0 modernization — community validation/feedback welcome (the other two guides above have both been tested live).
 
 ## Upgrading from an older version
 
-If you have an existing Company Communicator installation on the older .NET 6/in-process stack, see **[Upgrading from an older version](https://github.com/pgriziotti/UpdatedCC/wiki/Upgrade-path)** — we're actively building out this upgrade path and are looking for real installations to pilot it together, as a shared investment.
+If you have an existing Company Communicator installation on the older .NET 6/in-process stack, see **[Upgrading from an older version](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Upgrade-path)** — we're actively building out this upgrade path and are looking for real installations to pilot it together, as a shared investment.
 
 ## Feedback
 
@@ -80,7 +80,7 @@ contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additio
 
 This is the log of changes implemented for Company Communicator.
 
-> **6.0** — full modernization release (.NET 8, Azure Functions isolated worker, Managed Identity, Graph SDK v5, Bot Builder 4.22.9, TeamsJS v2) plus ~20 bug fixes. Full detail: [What changed in 6.0](https://github.com/pgriziotti/UpdatedCC/wiki/What-changed-in-6.0). Everything below is the inherited community-fork history up to v5.31.
+> **6.0** — full modernization release (.NET 8, Azure Functions isolated worker, Managed Identity, Graph SDK v5, Bot Builder 4.22.9, TeamsJS v2) plus ~20 bug fixes. Full detail: [What changed in 6.0](https://github.com/pgriziotti/company-communicator-reloaded/wiki/What-changed-in-6.0). Everything below is the inherited community-fork history up to v5.31.
 
 **v5.31** 
   - Merge official version over

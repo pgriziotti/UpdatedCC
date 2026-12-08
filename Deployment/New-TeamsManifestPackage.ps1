@@ -9,7 +9,7 @@
 # other manifest JSON file you point it at.
 #
 # Source files (manifest + icons) default to being downloaded directly from the
-# pgriziotti/UpdatedCC GitHub repository (main branch) - so this script works standalone,
+# pgriziotti/company-communicator-reloaded GitHub repository (main branch) - so this script works standalone,
 # from any folder, even without a local clone of the repo. A file-picker alternative is
 # also offered at every step for working from a local copy instead.
 #
@@ -81,7 +81,7 @@ function ReadYesNo {
     return $response.Trim().ToLower().StartsWith("y")
 }
 
-$GitHubRawBaseUrl = "https://raw.githubusercontent.com/pgriziotti/UpdatedCC/main"
+$GitHubRawBaseUrl = "https://raw.githubusercontent.com/pgriziotti/company-communicator-reloaded/main"
 
 function Get-OpenFileDialogPath {
     param(

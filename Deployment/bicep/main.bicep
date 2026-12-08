@@ -130,7 +130,7 @@ param appDescription string = 'Broadcast messages to multiple teams and people i
 
 @minLength(1)
 @description('The link to the icon for the app. It must resolve to a PNG file.')
-param appIconUrl string = 'https://raw.githubusercontent.com/pgriziotti/UpdatedCC/main/Manifest/color.png'
+param appIconUrl string = 'https://raw.githubusercontent.com/pgriziotti/company-communicator-reloaded/main/Manifest/color.png'
 
 @minLength(1)
 @description('The header banner text.')
@@ -138,7 +138,7 @@ param headerText string = 'Company Communicator'
 
 @minLength(1)
 @description('The link to the logo for the app. It must resolve to a PNG file.')
-param headerLogoUrl string = 'https://raw.githubusercontent.com/pgriziotti/UpdatedCC/main/Source/CompanyCommunicator/ClientApp/src/assets/Images/mslogo.png'
+param headerLogoUrl string = 'https://raw.githubusercontent.com/pgriziotti/company-communicator-reloaded/main/Source/CompanyCommunicator/ClientApp/src/assets/Images/mslogo.png'
 
 @minLength(1)
 @maxLength(36)
@@ -165,7 +165,7 @@ param hostingPlanSize string = '2'
 param location string = resourceGroup().location
 
 @description('The URL to the GitHub repository to deploy.')
-param gitRepoUrl string = 'https://github.com/pgriziotti/UpdatedCC.git'
+param gitRepoUrl string = 'https://github.com/pgriziotti/company-communicator-reloaded.git'
 
 @description('The branch of the GitHub repository to deploy.')
 param gitBranch string = 'main'

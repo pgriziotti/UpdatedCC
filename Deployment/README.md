@@ -1,6 +1,6 @@
 # Deployment folder — file guide
 
-This folder contains several deployment artifacts. **This version (6.0) requires single-tenant Azure AD app registrations and single-tenant Bot Service resources** — see the [Single-tenant requirement](https://github.com/pgriziotti/UpdatedCC/wiki/Single-tenant-requirement) wiki page for the full explanation, rationale, and impact if you have an older multi-tenant installation. The table below tells you which file is actually current and single-tenant-correct, and which are historical/out-of-scope.
+This folder contains several deployment artifacts. **This version (6.0) requires single-tenant Azure AD app registrations and single-tenant Bot Service resources** — see the [Single-tenant requirement](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Single-tenant-requirement) wiki page for the full explanation, rationale, and impact if you have an older multi-tenant installation. The table below tells you which file is actually current and single-tenant-correct, and which are historical/out-of-scope.
 
 | File | Status | Single-tenant correct? |
 |---|---|---|
