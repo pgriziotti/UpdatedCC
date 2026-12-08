@@ -16,8 +16,8 @@ The app provides an easy interface for designated users to create, preview, coll
 ## Key features
 
 * **Message creation:** Easily create messages by using a team tab where team members who are permissioned can collaborate and create messages.
-* **Audience selection:** Pick from four options to target audience. Send to general channel of selected teams, send in 1:1 chat to members of selected teams, send to all users who have the app installed or send to M365 groups, distribution lists or security groups.
-* **Selective feature flags (new in 6.0):** Administrators can independently disable any of the four audience-targeting options or the delivery-report export per deployment, with everything enabled by default for full backward compatibility. See [New features in 6.0](https://github.com/pgriziotti/UpdatedCC/wiki/New-features-in-6.0).
+* **Audience selection:** Pick from five options to target audience. Send to general channel of selected teams, send in 1:1 chat to members of selected teams, send to all users who have the app installed, send to M365 groups, distribution lists or security groups, or send to a list of users uploaded from a text/CSV file.
+* **Selective feature flags (new in 6.0):** Administrators can independently disable any of the five audience-targeting options or the delivery-report export per deployment, with everything enabled by default for full backward compatibility. See [New features in 6.0](https://github.com/pgriziotti/UpdatedCC/wiki/New-features-in-6.0).
 * **Message metrics:** Export messages delivery report, including read status, button-click tracking, and reactions.
 * **Localization:** Supports multiple locales, including Italian (added in 6.0).
 * **Feedback:** Submit your feedback to the product team.
