@@ -44,7 +44,9 @@ If you have an existing Company Communicator installation on the older .NET 6/in
 
 ## Feedback
 
-Thoughts? Questions? Ideas? Found a bug? Open an [issue on this repo](https://github.com/pgriziotti/company-communicator-reloaded/issues/new).
+Have a question, idea, or just want to share how you're using this? Start a [discussion](https://github.com/pgriziotti/company-communicator-reloaded/discussions).
+
+Found a bug or have a concrete feature request? Open an [issue](https://github.com/pgriziotti/company-communicator-reloaded/issues/new).
 
 ## Legal notice
 
