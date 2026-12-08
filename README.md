@@ -1,5 +1,7 @@
 # Company Communicator App Template — 6.0 (Modernized Edition)
 
+![Company Communicator Reloaded](https://raw.githubusercontent.com/wiki/pgriziotti/company-communicator-reloaded/images/company-communicator-reloaded-banner.png)
+
 | [Documentation / Wiki](https://github.com/pgriziotti/company-communicator-reloaded/wiki) | [Deployment guide (PowerShell, recommended)](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide-powershell) | [Deployment guide (ARM, recommended for experts)](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Deployment-guide) | [Architecture](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Solution-overview) | [What changed in 6.0](https://github.com/pgriziotti/company-communicator-reloaded/wiki/What-changed-in-6.0) |
 | ---- | ---- | ---- | ---- | ---- |
 
