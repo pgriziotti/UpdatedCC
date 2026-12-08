@@ -123,8 +123,8 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Streams
             var activityInstance = this.GetDataStreamFacadeInstance();
 
             // Act
-            Func<Task> task = async () => await activityInstance.GetTeamDataStreamAsync(null /*notificationId*/, "foo" /*notificationStatus*/).ForEachAsync(x => x.ToList());
-            Func<Task> task1 = async () => await activityInstance.GetTeamDataStreamAsync("123" /*notificationId*/, null /*notificationStatus*/).ForEachAsync(x => x.ToList());
+            Func<Task> task = async () => { await foreach (var x in activityInstance.GetTeamDataStreamAsync(null /*notificationId*/, "foo" /*notificationStatus*/)) { x.ToList(); } };
+            Func<Task> task1 = async () => { await foreach (var x in activityInstance.GetTeamDataStreamAsync("123" /*notificationId*/, null /*notificationStatus*/)) { x.ToList(); } };
 
             // Assert
             await task.Should().ThrowAsync<ArgumentNullException>("notificationId is null");
@@ -156,7 +156,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Streams
             // Act
             var userDataStream = activityInstance.GetUserDataStreamAsync(this.notificationId, this.notificationStatus);
 
-            await userDataStream.ForEachAsync(x => x.ToList());
+            await foreach (var x in userDataStream) { x.ToList(); }
 
             // Assert
             this.usersService.Verify(x => x.GetBatchByUserIds(It.IsAny<IEnumerable<IEnumerable<string>>>()), Times.AtLeastOnce);
@@ -184,7 +184,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Streams
             // Act
             var userDataStream = activityInstance.GetUserDataStreamAsync(this.notificationId, this.notificationStatus);
 
-            await userDataStream.ForEachAsync(x => x.ToList());
+            await foreach (var x in userDataStream) { x.ToList(); }
 
             // Assert
             this.usersService.Verify(x => x.GetBatchByUserIds(It.IsAny<IEnumerable<IEnumerable<string>>>()), Times.Never);
@@ -208,7 +208,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Streams
             // Act
             var userDataStream = activityInstance.GetUserDataStreamAsync(this.notificationId, this.notificationStatus);
 
-            await userDataStream.ForEachAsync(x => x.ToList());
+            await foreach (var x in userDataStream) { x.ToList(); }
 
             // Assert
             this.usersService.Verify(x => x.GetBatchByUserIds(It.IsAny<IEnumerable<IEnumerable<string>>>()), Times.Never);
@@ -430,7 +430,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Streams
 
             // Act
             var teamDataStream = activityInstance.GetTeamDataStreamAsync(this.notificationId, this.notificationStatus);
-            await teamDataStream.ForEachAsync(x => x.ToList());
+            await foreach (var x in teamDataStream) { x.ToList(); }
 
             // Assert
             this.teamDataRepository.Verify(x => x.GetAsync(It.Is<string>(x => x.Equals(TeamDataTableNames.TeamDataPartition)), It.IsAny<string>()), Times.AtLeastOnce);
@@ -454,7 +454,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Streams
 
             // Act
             var teamDataStream = activityInstance.GetTeamDataStreamAsync(this.notificationId, this.notificationStatus);
-            await teamDataStream.ForEachAsync(x => x.ToList());
+            await foreach (var x in teamDataStream) { x.ToList(); }
 
             // Assert
             this.teamDataRepository.Verify(x => x.GetAsync(It.Is<string>(x => x.Equals(TeamDataTableNames.TeamDataPartition)), It.IsAny<string>()), Times.Never);
@@ -602,7 +602,7 @@ namespace Microsoft.Teams.Apps.CompanyCommunicator.Prep.Func.Test.Export.Streams
 
             // Act
             var userDataStream = activityInstance.GetUserDataStreamAsync(this.notificationId, this.notificationStatus);
-            Func<Task> task = async () => await userDataStream.ForEachAsync(x => x.ToList());
+            Func<Task> task = async () => { await foreach (var x in userDataStream) { x.ToList(); } };
 
             // Assert
             await task.Should().ThrowAsync<ODataError>();
