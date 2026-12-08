@@ -5,6 +5,14 @@
 # Azure Functions localsettings file
 local.settings.json
 
+# This repo's own GitHub Wiki (pgriziotti/UpdatedCC.wiki.git) is cloned locally into Wiki/ as
+# a separate, independent git repository for editing convenience. It must never be tracked by
+# this repo's own git index — doing so once (accidentally, via a blanket `git add -A`) created
+# two diverging, independently-committed histories for the same files on disk, with this repo's
+# copy silently going stale. Always edit/commit/push Wiki/ content from within its own nested
+# .git (remote: pgriziotti/UpdatedCC.wiki.git), never from here.
+Wiki/
+
 # User-specific files
 *.suo
 *.user
