@@ -1,35 +1,43 @@
 {
   "subscriptionId": {
-    "Value": "<<value>>",
+    "Value": "0658210f-6c56-467e-a7f7-87b380d71181",
     "Description": "Azure Subscription ID. All resources in an Azure subscription are billed together."
   },
   "subscriptionTenantId": {
-    "Value": "<<value>>",
+    "Value": "e8db0e66-16d0-40c6-8877-ca7e745e386e",
     "Description": "Id of the tenant to deploy to (If you are not sure how to get Tenant ID, please check Azure Active Directory in Azure Portal. Under Manage, click Properties. The tenant ID is shown in the Directory ID box). e.g 98f3ece2-3a5a-428b-aa4f-4c41b3f6eef0. Tenant ID is also in the \"Overview\" section\""
   },
   "UserObjectId": {
-    "Value": "<<value>>",
+    "Value": "8169d3eb-822e-4ee2-8cc3-832d3b40d292",
     "Description": "User Object Id."
   },
   "resourceGroupName": {
-    "Value": "<<value>>",
+    "Value": "rgggcc6rel",
     "Description": "Resource Group"
   },
   "region": {
-    "Value": "<<value>>",
+    "Value": "westeurope",
     "Description": "The Azure region that's right for you and your customers. Not every resource is available in every region."
   },
   "baseResourceName": {
-    "Value": "<<value>>",
+    "Value": "ggcc6rel",
     "Description": "The base name to use for the resources that will be provisioned."
   },
   "tenantId": {
-    "Value": "<<value>>",
+    "Value": "e8db0e66-16d0-40c6-8877-ca7e745e386e",
     "Description": "Tenant Id where the teams application will be installed. If the Azure subscription is in the same tenant, update with \"subscriptionTenantId\" parameter value."
   },
   "senderUPNList": {
-    "Value": "<<value>>",
+    "Value": "admin@M365CPI70691967.onmicrosoft.com;ggrizio@griziotti.com",
     "Description": "Semicolon-delimited list of the user principal names (UPNs) allowed to send messages."
+  },
+  "masterAdminUpns": {
+    "Value": "admin@M365CPI70691967.onmicrosoft.com;ggrizio@griziotti.com",
+    "Description": "Semicolon-delimited list of the user principal names (UPNs) allowed to set up and configure targeting mode (the 'MasterAdminUpns' ARM template parameter). Required even if you don't plan to use targeting mode - the template has no default for it. A sensible value is to reuse the same UPNs as senderUPNList."
+  },
+  "targetingEnabled": {
+    "Value": false,
+    "Description": "Enables targeting mode (the 'TargetingEnabled' ARM template parameter). Default is false. Set to true to enable restricting senders to specific Teams channels configured by the masterAdminUpns users."
   },
   "useCertificate": {
     "Value": false,
@@ -48,7 +56,7 @@
     "Description": "The X.509 certificate name of the user bot Azure AD app."
   },
   "isUpgrade": {
-    "Value": true,
+    "Value": false,
     "Description": "If this is an upgrade for old version of the app template, then value should be true. Otherwise, false is default (First-time deployment)."
   },
   "customDomainOption": {
@@ -112,7 +120,7 @@
     "Description": "Default culture."
   },
   "supportedCultures": {
-    "Value": "ar-SA,de-DE,en-US,es-ES,fr-FR,he-IL,ja-JP,ko-KR,pt-BR,ru-RU,zh-CN,zh-TW",
+    "Value": "ar-SA,de-DE,en-US,es-ES,fr-FR,he-IL,it-IT,ja-JP,ko-KR,pt-BR,ru-RU,zh-CN,zh-TW",
     "Description": "Comma-delimited list of the supported cultures."
   },
   "EnableSendToTeams": {
@@ -156,7 +164,7 @@
     "Description": "The branch of the GitHub repository to deploy."
   },
   "appDisplayName": {
-    "Value": "Company Communicator",
+    "Value": "ExLabs Company Communicator",
     "Description": "The app (and bot) display name."
   },
   "appDescription": {
@@ -168,7 +176,7 @@
     "Description": "The link to the icon for the app. It must resolve to a PNG file."
   },
   "headerText": {
-    "Value": "Company Communicator",
+    "Value": "ExLabs Company Communicator",
     "Description": "The header banner text."
   },
   "headerLogoUrl": {
@@ -176,19 +184,19 @@
     "Description": "The link to the logo for the app. It must resolve to a PNG file."
   },
   "companyName": {
-    "Value": "<<value>>",
+    "Value": "ExLabs",
     "Description": "The display name for the company."
   },
   "websiteUrl": {
-    "Value": "<<value>>",
+    "Value": "https://www.griziotti.com",
     "Description": "The https:// URL to the company's website. This link should take users to your company or product-specific landing page."
   },
   "privacyUrl": {
-    "Value": "<<value>>",
+    "Value": "https://www.griziotti.com",
     "Description": "The https:// URL to the company's privacy policy."
   },
   "termsOfUseUrl": {
-    "Value": "<<value>>",
+    "Value": "https://www.griziotti.com",
     "Description": "The https:// URL to the company's terms of use."
   },
   "ImageUploadBlobStorage": {
