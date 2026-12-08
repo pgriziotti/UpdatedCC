@@ -1,4 +1,4 @@
-# Company Communicator App Template — 6.0 (Modernized Edition)
+# Company Communicator Reloaded (Modernized Edition) — 6.0
 
 ![Company Communicator Reloaded](https://raw.githubusercontent.com/wiki/pgriziotti/company-communicator-reloaded/images/company-communicator-reloaded-banner.png)
 
