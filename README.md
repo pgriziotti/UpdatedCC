@@ -15,6 +15,12 @@ The app provides an easy interface for designated users to create, preview, coll
 
 > ⚠️ **Breaking change in 6.0 — single-tenant requirement.** Every Azure AD app registration this app uses must now be single-tenant, with matching single-tenant Bot Service resources (Azure Bot Service no longer supports creating multitenant bots). Most installations need zero changes to upgrade; a few specific setups (existing multitenant app registrations, or an Azure subscription in a different tenant than your Microsoft 365 tenant) need a documented pre-deployment step. **Read [Single-tenant requirement](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Single-tenant-requirement) before deploying or upgrading.**
 
+> ## 🚀 Have an older Company Communicator installation? There's a tested upgrade path.
+>
+> This fork has a **documented, end-to-end tested procedure** for migrating an existing installation (any older .NET Core 3.1/.NET 6 version, from the original Microsoft template or from Cristiano's community fork) onto this 6.0 codebase — in place, same tenant, with your message history and Teams app installations preserved. See **[Manual in-place migration to 6.0](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Manual-migration-to-6.0)**.
+>
+> **Want help doing it, step by step, together?** Email **[CCReloaded@outlook.com](mailto:CCReloaded@outlook.com)** — I'll get back to you ASAP.
+
 ## Key features
 
 * **Message creation:** Easily create messages by using a team tab where team members who are permissioned can collaborate and create messages.
@@ -41,6 +47,8 @@ When you're ready to try out Company Communicator, or to use it in your own orga
 ## Upgrading from an older version
 
 If you have an existing Company Communicator installation on the older .NET 6/in-process stack, see **[Upgrading from an older version](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Upgrade-path)**. The concrete, tested migration path is the **[manual ARM deployment procedure](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Manual-migration-to-6.0)** — it's been run end-to-end (same resource group, same storage account/Key Vault preserved, app registrations reused with rotated secrets) and confirmed working, including message history and Teams app continuity. It does **not** use `deploy.ps1 -isUpgrade`.
+
+Prefer to walk through it with someone rather than go it alone? Email **[CCReloaded@outlook.com](mailto:CCReloaded@outlook.com)** and we can do it together, step by step — I'll respond ASAP.
 
 ## Feedback
 
