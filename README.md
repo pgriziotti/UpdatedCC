@@ -40,7 +40,7 @@ When you're ready to try out Company Communicator, or to use it in your own orga
 
 ## Upgrading from an older version
 
-If you have an existing Company Communicator installation on the older .NET 6/in-process stack, see **[Upgrading from an older version](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Upgrade-path)** — we're actively building out this upgrade path and are looking for real installations to pilot it together, as a shared investment.
+If you have an existing Company Communicator installation on the older .NET 6/in-process stack, see **[Upgrading from an older version](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Upgrade-path)**. The concrete, tested migration path is the **[manual ARM deployment procedure](https://github.com/pgriziotti/company-communicator-reloaded/wiki/Manual-migration-to-6.0)** — it's been run end-to-end (same resource group, same storage account/Key Vault preserved, app registrations reused with rotated secrets) and confirmed working, including message history and Teams app continuity. It does **not** use `deploy.ps1 -isUpgrade`.
 
 ## Feedback
 
